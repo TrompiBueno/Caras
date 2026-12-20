@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pintacaras AR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e1015; --panel:#171a22; --panel2:#1e222c; --line:rgba(255,255,255,.09);
+    --txt:#eef1f6; --mut:#98a1b3; --acc:#ff5c9a; --acc2:#3fe0c5; --acc3:#ffb23f;
+    --grad:linear-gradient(135deg,#ff5c9a,#ff9a3d);
+    --r:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:"Outfit","Segoe UI",system-ui,sans-serif; color:var(--txt);
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(255,92,154,.13), transparent 60%),
+      radial-gradient(800px 500px at 95% 0%, rgba(63,224,197,.10), transparent 60%),
+      radial-gradient(rgba(255,255,255,.085) 1.5px, transparent 1.7px) 0 0/22px 22px,
+      var(--bg);
+    background-attachment:fixed;
+  }
+  .app{max-width:1600px;margin:0 auto;padding:14px 18px 30px}
+  /* ---- cabecera ---- */
+  .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:42px;height:42px;border-radius:14px;background:var(--grad);position:relative;box-shadow:0 8px 24px rgba(255,92,154,.35)}
+  .logo::before,.logo::after{content:"";position:absolute;background:#1a0b12;border-radius:50%}
+  .logo::before{width:7px;height:7px;left:11px;top:14px;box-shadow:13px 0 #1a0b12}
+  .logo::after{width:16px;height:8px;left:13px;top:25px;border-radius:0 0 12px 12px}
+  h1{margin:0;font-size:1.55rem;font-weight:800;letter-spacing:.01em;line-height:1}
+  h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand p{margin:3px 0 0;color:var(--mut);font-size:.82rem}
+  .chip{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:8px 14px;font-size:.9rem;max-width:100%}
+  .chip i{width:9px;height:9px;border-radius:50%;background:var(--acc3);flex:none;animation:pulse 1.4s infinite}
+  .chip[data-k="ok"] i{background:var(--acc2)} .chip[data-k="bad"] i{background:#ff4d4d}
+  @keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
+  /* ---- botones y controles ---- */
+  button,.btn{font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:11px;
+    padding:8px 13px;cursor:pointer;transition:background .15s,transform .05s,border-color .15s;white-space:nowrap}
+  button:hover,.btn:hover{background:#2a2f3c;border-color:rgba(255,255,255,.2)}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  button.on{background:rgba(255,92,154,.18);border-color:var(--acc);color:#fff}
+  button.primary,.btn.primary{background:var(--grad);border:none;color:#2a0614;font-weight:800;box-shadow:0 6px 18px rgba(255,92,154,.3)}
+  button.primary:hover,.btn.primary:hover{filter:brightness(1.08)}
+  button.mint{background:rgba(63,224,197,.14);border-color:var(--acc2);color:#c8fff6}
+  button.danger:hover{border-color:#ff4d4d;color:#ffb4b4}
+  button.sm{padding:5px 9px;font-size:.82rem;border-radius:9px}
+  button:focus-visible,input:focus-visible,select:focus-visible,.btn:focus-within{outline:2px solid var(--acc2);outline-offset:2px}
+  select,input[type=text]{font:inherit;background:var(--panel2);color:var(--txt);border:1px solid var(--line);
+    border-radius:10px;padding:7px 10px;min-width:0}
+  input[type=range]{accent-color:var(--acc);width:128px;vertical-align:middle}
+  input[type=color]{width:38px;height:34px;border:1px solid var(--line);background:var(--panel2);padding:2px;border-radius:10px;cursor:pointer}
+  label{font-size:.86rem;color:var(--mut);display:inline-flex;align-items:center;gap:7px}
+  label b{color:var(--txt);font-weight:600;min-width:2.4em;text-align:right;font-variant-numeric:tabular-nums}
+  label.chk{cursor:pointer;color:var(--txt)}
+  input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;padding:6px}
+  /* ---- paneles ---- */
+  .stages{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px;align-items:start}
+  @media (max-width:1150px){.stages{grid-template-columns:1fr 1fr}}
+  @media (max-width:760px){.stages{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:11px;min-width:0;
+    box-shadow:0 14px 40px rgba(0,0,0,.28)}
+  .ph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+  .ph h2{margin:0;font-size:1.02rem;font-weight:700;display:flex;align-items:center;gap:8px}
+  .ph h2 span{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+  .ph .mini{display:flex;gap:5px;flex-wrap:wrap}
+  .stage{position:relative;width:100%;background:#07080b;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+  #camBox{aspect-ratio:4/3}
+  #camBox .mir{position:absolute;inset:0}
+  #camBox .mir.flip{transform:scaleX(-1)}
+  #camBox video,#camBox canvas{position:absolute;inset:0;width:100%;height:100%}
+  #camBox::before,#camBox::after{content:"";position:absolute;z-index:3;width:34px;height:34px;pointer-events:none;
+    border:3px solid var(--acc2);opacity:.85}
+  #camBox::before{left:10px;top:10px;border-right:none;border-bottom:none;border-radius:10px 0 0 0}
+  #camBox::after{right:10px;bottom:10px;border-left:none;border-top:none;border-radius:0 0 10px 0}
+  .laser{position:absolute;left:0;right:0;height:3px;z-index:3;pointer-events:none;opacity:0;
+    background:linear-gradient(90deg,transparent,var(--acc2),transparent);box-shadow:0 0 18px 4px rgba(63,224,197,.7)}
+  #camBox.scanning .laser{opacity:1;animation:laser 1.6s linear infinite}
+  @keyframes laser{0%{top:0}100%{top:100%}}
+  #overlay{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;
+    text-align:center;font-size:1.05rem;padding:14px;pointer-events:none;text-shadow:0 2px 10px #000}
+  #overlay b{font-size:5.5rem;display:block;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 12px rgba(0,0,0,.6))}
+  .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}
+  .flash.go{animation:flash .35s}
+  @keyframes flash{0%{opacity:.85}100%{opacity:0}}
+  #paintBox{touch-action:none;cursor:crosshair;margin:0;
+    background:repeating-conic-gradient(#171a21 0% 25%, #101218 0% 50%) 0 0/20px 20px}
+  #paintBox canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #view3d{aspect-ratio:1/1;touch-action:none;cursor:grab;
+    background:radial-gradient(circle at 50% 40%,#1d2230,#08090c 70%)}
+  #glView{width:100%;height:100%;display:block}
+  .hint{color:var(--mut);font-size:.8rem;margin:8px 2px 0;line-height:1.4}
+  /* ---- dock ---- */
+  .dock{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;
+    box-shadow:0 14px 40px rgba(0,0,0,.28)}
+  .tabs{display:flex;gap:4px;flex-wrap:wrap;background:#0f1117;border:1px solid var(--line);border-radius:13px;padding:4px;margin-bottom:12px;width:fit-content;max-width:100%}
+  .tabs button{border:none;background:transparent;border-radius:10px;color:var(--mut)}
+  .tabs button:hover{color:var(--txt);background:rgba(255,255,255,.05)}
+  .tabs button.on{background:var(--grad);color:#2a0614;font-weight:800}
+  .pane{display:none}.pane.on{display:block}
+  .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+  .row>h3{margin:0;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);font-weight:600;width:100%}
+  .grid{display:flex;flex-wrap:wrap;gap:6px}
+  .sw{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.4);padding:0}
+  .sw:hover{transform:scale(1.15)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:900px){.two{grid-template-columns:1fr}}
+  /* capas */
+  #layerList{max-height:310px;overflow:auto;padding-right:4px}
+  .lrow{display:flex;align-items:center;gap:8px;padding:5px 7px;border:1px solid var(--line);border-radius:11px;
+    margin-bottom:5px;cursor:pointer;background:var(--panel2)}
+  .lrow.act{border-color:var(--acc);background:rgba(255,92,154,.12)}
+  .lrow canvas{width:30px;height:40px;border-radius:5px;flex:none;
+    background:repeating-conic-gradient(#333 0 25%,#222 0 50%) 0 0/8px 8px}
+  .lrow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.92rem}
+  .lrow .eye{padding:3px 7px;border-radius:8px}
+  /* caras */
+  #faceList{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+  .fcard{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:8px;display:flex;flex-direction:column;gap:7px}
+  .fcard.act{border-color:var(--acc)} .fcard.don{border-color:var(--acc2);box-shadow:0 0 0 2px rgba(63,224,197,.25)}
+  .fcard canvas{width:100%;height:120px;object-fit:contain;background:#0a0b0f;border-radius:9px}
+  .fcard input{width:100%}
+  .fcard .bt{display:flex;gap:5px;flex-wrap:wrap}
+  .badge{font-size:.7rem;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--mut)}
+  .note{color:var(--mut);font-size:.84rem;line-height:1.5;margin:6px 0}
+  .note b{color:var(--txt)}
+  .steps{counter-reset:s;display:grid;gap:6px;margin:8px 0}
+  .steps div{counter-increment:s;padding:8px 10px 8px 38px;position:relative;background:var(--panel2);border-radius:11px;font-size:.88rem;color:#cdd3df}
+  .steps div::before{content:counter(s);position:absolute;left:9px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;
+    background:var(--grad);color:#2a0614;font-weight:800;font-size:.78rem;display:grid;place-items:center}
+  .dis{opacity:.4;pointer-events:none}
+  /* ---- accesibilidad y facilidad de uso ---- */
+  .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .skip{position:absolute;left:10px;top:-80px;z-index:50;background:var(--acc2);color:#04231e;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none}
+  .skip:focus{top:10px}
+  .a11y{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  button[aria-pressed="true"]:not(.sw){background:rgba(255,92,154,.18);border-color:var(--acc)}
+  .easy .adv{display:none!important}
+  html.big{font-size:125%}
+  html.hc{--bg:#000;--panel:#0a0a0a;--panel2:#181818;--line:rgba(255,255,255,.6);--txt:#fff;--mut:#e8e8e8}
+  html.hc body{background:#000}
+  html.hc button,html.hc .btn,html.hc select,html.hc input[type=text]{border-width:2px}
+  html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  button.big,.btn.big{padding:12px 18px;font-size:1.05rem;border-radius:13px}
+  .stepper{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:0}
+  .stepper li{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 7px;font-size:.9rem;color:var(--mut)}
+  .stepper li b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font-size:.82rem;color:var(--txt)}
+  .stepper li.cur{border-color:var(--acc);color:var(--txt);box-shadow:0 0 0 3px rgba(255,92,154,.18)}
+  .stepper li.cur b{background:var(--grad);color:#2a0614}
+  .stepper li.done{color:var(--txt)} .stepper li.done b{background:var(--acc2);color:#04231e}
+  .quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+  .qcard{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .qcard h3{margin:0;font-size:1.05rem} .qcard p{margin:0;color:var(--mut);font-size:.9rem;line-height:1.45}
+  .helpbar{background:rgba(63,224,197,.09);border:1px solid rgba(63,224,197,.35);border-radius:11px;padding:8px 12px;font-size:.9rem;margin:8px 0;line-height:1.45}
+  .zoomwrap{max-height:72vh;overflow:auto;border-radius:12px}
+  #paintBox{width:100%}
+  #paintBox:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+  .camctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:9px}
+  #camBox:fullscreen{aspect-ratio:auto;display:flex;align-items:center;justify-content:center;background:#000;border:none;border-radius:0}
+  #camBox:fullscreen .mir{position:relative;inset:auto;width:min(100vw,calc(100vh*var(--ar,1.7778)));aspect-ratio:var(--ar,1.7778)}
+  dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:18px;max-width:min(720px,94vw);padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  dialog::backdrop{background:rgba(0,0,0,.65)}
+  dialog h2{margin:0 0 10px} dialog h3{margin:16px 0 6px;font-size:1rem}
+  dialog ul,dialog ol{margin:0;padding-left:20px;line-height:1.65;color:#d4d9e3}
+  dialog kbd{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:.85em}
+</style>
+</head>
+<body class="easy">
+<a class="skip" href="#dock">Saltar a las herramientas</a>
+<div class="app">
+ 
+<header class="top">
+  <div class="brand">
+    <span class="logo"></span>
+    <div><h1>Pinta<em>caras</em> AR</h1><p>Escanea, pinta, pon imágenes y cambia caras en tiempo real</p></div>
+  </div>
+  <div class="a11y" role="group" aria-label="Opciones de ayuda y accesibilidad">
+    <button id="btnEasy" aria-pressed="true" title="Cambia entre pocas herramientas (fácil) y todas (completo)">Modo fácil</button>
+    <button id="btnBig" aria-pressed="false" aria-label="Texto grande" title="Texto más grande">A+</button>
+    <button id="btnHC" aria-pressed="false" title="Colores con más contraste">Alto contraste</button>
+    <button id="btnCalm" aria-pressed="false" title="Quita las animaciones">Sin animaciones</button>
+    <button id="btnHelp" aria-haspopup="dialog">Ayuda</button>
+  </div>
+  <div class="chip" id="chip" role="status" aria-live="polite"><i></i><span id="status">Iniciando…</span></div>
+</header>
+ 
+<ol class="stepper" id="stepper" aria-label="Tus pasos"></ol>
+ 
+<div class="toolbar">
+  <div class="grp">
+    <button class="primary" id="btnScan">Escanear cara</button>
+    <button id="btnUndo" title="Ctrl+Z">Deshacer</button>
+    <button id="btnRedo" title="Ctrl+Y">Rehacer</button>
+  </div>
+  <div class="grp adv">
+    <button id="btnProjSave">Guardar proyecto</button>
+    <label class="btn" style="cursor:pointer">Abrir proyecto<input type="file" id="projFile" accept=".json,application/json" class="sr"></label>
+  </div>
+  <div class="grp">
+    <button id="btnSave">Guardar cara pintada</button>
+    <button id="btnSaveDraw">Guardar solo el dibujo</button>
+  </div>
+</div>
+ 
+<main class="stages">
+  <section class="panel">
+    <div class="ph"><h2><span></span>En directo</h2>
+      <div class="mini"><button class="sm" id="btnTwo">Dos personas</button></div></div>
+    <div class="stage" id="camBox" role="img" aria-label="Vista de tu cámara con la cara pintada">
+      <div class="mir flip" id="mir">
+        <video id="video" playsinline muted></video>
+        <canvas id="glLive"></canvas>
+        <canvas id="liveUi"></canvas>
+      </div>
+      <div class="laser"></div>
+      <div id="overlay"></div>
+      <div class="flash" id="flash"></div>
+    </div>
+    <div class="camctl">
+      <button id="btnPhoto"><span aria-hidden="true">📷</span> Foto</button>
+      <button id="btnRec" class="mint"><span aria-hidden="true">⏺</span> Grabar vídeo</button>
+      <label class="chk"><input type="checkbox" id="photoTimer"> Temporizador 3 s</label>
+      <button id="btnFull" aria-label="Pantalla completa"><span aria-hidden="true">⛶</span> Pantalla completa</button>
+      <button id="btnCamNext" hidden><span aria-hidden="true">🔄</span> Cambiar cámara</button>
+    </div>
+    <p class="hint">El dibujo y la cara cambiada se pegan a tu cara y siguen tus gestos y giros.</p>
+  </section>
+ 
+  <section class="panel">
+    <div class="ph"><h2><span style="background:var(--acc2)"></span>Cara desplegada</h2>
+      <div class="mini">
+        <button class="sm" id="btnUndo2">↶ Deshacer</button>
+        <button class="sm" id="btnRedo2">↷ Rehacer</button>
+        <span class="adv" style="display:contents">
+          <button class="sm" id="zoomOut" aria-label="Alejar">−</button><span id="zoomVal">100%</span><button class="sm" id="zoomIn" aria-label="Acercar">+</button>
+          <button class="sm" id="btnWire" aria-pressed="false">Malla</button>
+        </span>
+        <button class="sm on" id="btnSkinView" aria-pressed="true">Foto</button>
+      </div></div>
+    <div class="zoomwrap" id="zoomWrap">
+    <div class="stage" id="paintBox" tabindex="0" role="application" aria-label="Lienzo con tu cara desplegada. Con el teclado: flechas para mover el cursor, Espacio para bajar o levantar el pincel y Enter para un toque." style="aspect-ratio:3/4">
+      <canvas id="skinCv"></canvas>
+      <canvas id="viewCv"></canvas>
+      <canvas id="wireCv"></canvas>
+      <canvas id="uiCv"></canvas>
+    </div></div>
+    <p class="hint">Es tu cara estirada como un mapa. Lo que pintes aquí aparece en tu cara.</p>
+  </section>
+ 
+  <section class="panel">
+    <div class="ph"><h2><span style="background:var(--acc3)"></span>Vista 3D</h2>
+      <div class="mini">
+        <label class="chk adv"><input type="checkbox" id="chkSkin3d" checked> Piel</label>
+        <label class="chk"><input type="checkbox" id="chkAuto3d" checked> Girar</label>
+        <button class="sm" id="btnCenter">Centrar</button>
+      </div></div>
+    <div class="stage" id="view3d" role="img" aria-label="Modelo 3D de tu cara con lo que has pintado. Arrastra para girarlo."><canvas id="glView"></canvas></div>
+    <p class="hint">Arrastra para girar la cara escaneada con todo lo que has pintado.</p>
+  </section>
+</main>
+ 
+<section class="dock" id="dock">
+  <nav class="tabs" id="tabs" aria-label="Secciones de herramientas">
+    <button data-tab="inicio" class="on">Inicio</button>
+    <button data-tab="pintar">Pintar</button>
+    <button data-tab="sellos">Sellos y looks</button>
+    <button data-tab="imagen">Imagen</button>
+    <button data-tab="capas" class="adv">Capas</button>
+    <button data-tab="caras">Caras y cambio de cara</button>
+    <button data-tab="efectos" class="adv">Efectos en vivo</button>
+  </nav>
+ 
+  <!-- INICIO -->
+  <div class="pane on" id="tab-inicio">
+    <div class="quick">
+      <div class="qcard">
+        <h3>1 · Escanea tu cara</h3>
+        <p>Ponte frente a la cámara con buena luz, mira de frente y pulsa el botón. Se escanea sola tras una cuenta atrás.</p>
+        <button class="primary big" id="qScan"><span aria-hidden="true">📷</span> Escanear mi cara</button>
+      </div>
+      <div class="qcard">
+        <h3>2 · Elige un look</h3>
+        <p>Un solo clic y se pone en tu cara. Después puedes seguir pintando encima o deshacerlo.</p>
+        <div class="grid" id="quickLooks"></div>
+      </div>
+      <div class="qcard">
+        <h3>3 · Pon una imagen</h3>
+        <p>Sube una foto, un logo o un dibujo y colócalo donde quieras. También sirve arrastrarlo a la página.</p>
+        <div class="grid">
+          <label class="btn primary big" style="cursor:pointer"><span aria-hidden="true">🖼️</span> Subir imagen<input type="file" id="qFile" accept="image/*" class="sr"></label>
+          <button class="big" id="qDraw"><span aria-hidden="true">✏️</span> Dibujar a mano</button>
+        </div>
+      </div>
+      <div class="qcard">
+        <h3>4 · Cambia de cara</h3>
+        <p>Escanea a una persona. Luego pon a otra delante de la cámara y pulsa el botón: tendrá la cara de la primera, con su color de piel ajustado al momento.</p>
+        <div class="grid">
+          <button class="mint big" id="qSwap"><span aria-hidden="true">🔁</span> Poner la cara guardada</button>
+          <button class="big" id="qCross"><span aria-hidden="true">👥</span> Intercambiar dos personas</button>
+        </div>
+      </div>
+    </div>
+    <p class="helpbar" id="nextHint"></p>
+  </div>
+ 
+  <!-- PINTAR -->
+  <div class="pane" id="tab-pintar">
+    <div class="row"><h3>Herramienta</h3>
+      <div class="grid" id="tools" role="group" aria-label="Herramientas de dibujo">
+        <button class="on" data-tool="pincel" title="Pincel (B)" aria-pressed="true"><span aria-hidden="true">✏️</span> Pincel</button>
+        <button data-tool="spray" title="Spray (S)" aria-pressed="false"><span aria-hidden="true">💨</span> Spray</button>
+        <button data-tool="purpurina" title="Purpurina (P)" aria-pressed="false"><span aria-hidden="true">✨</span> Purpurina</button>
+        <button data-tool="arcoiris" title="Arcoíris (A)" aria-pressed="false"><span aria-hidden="true">🌈</span> Arcoíris</button>
+        <button data-tool="goma" title="Goma (E)" aria-pressed="false"><span aria-hidden="true">🧽</span> Goma</button>
+        <button data-tool="cuentagotas" title="Cuentagotas (I)" aria-pressed="false"><span aria-hidden="true">💧</span> Cuentagotas</button>
+        <button data-tool="rellenar" title="Rellenar cara (F)" aria-pressed="false"><span aria-hidden="true">🪣</span> Rellenar cara</button>
+        <button class="adv" data-tool="degradado" title="Degradado (G)" aria-pressed="false"><span aria-hidden="true">🌅</span> Degradado</button>
+        <button class="adv" data-tool="linea" title="Línea (L)" aria-pressed="false"><span aria-hidden="true">╱</span> Línea</button>
+        <button class="adv" data-tool="rect" title="Rectángulo (R)" aria-pressed="false"><span aria-hidden="true">▭</span> Rectángulo</button>
+        <button class="adv" data-tool="elipse" title="Elipse (O)" aria-pressed="false"><span aria-hidden="true">◯</span> Elipse</button>
+        <button data-tool="texto" title="Texto (T)" aria-pressed="false"><span aria-hidden="true">🔤</span> Texto</button>
+        <button data-tool="mover" title="Mover imagen (M)" aria-pressed="false"><span aria-hidden="true">✋</span> Mover imagen</button>
+      </div></div>
+    <p class="helpbar" id="toolHelp"></p>
+    <div class="row"><h3>Color y trazo</h3>
+      <input type="color" id="color" value="#ff2d6f" aria-label="Color">
+      <span class="grid" id="swatches"></span>
+      <label>Tamaño <input type="range" id="size" min="3" max="120" value="22"><b id="size_o">22</b></label>
+      <label>Transparencia del color <input type="range" id="opac" min="3" max="100" value="100"><b id="opac_o">100</b>%</label>
+      <label class="adv">Dureza <input type="range" id="hard" min="0" max="100" value="85"><b id="hard_o">85</b>%</label>
+      <label class="adv">Color 2 (degradado) <input type="color" id="color2" value="#3b82ff"></label>
+    </div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="sym"> Simetría (pinta en los dos lados)</label>
+      <label class="chk adv"><input type="checkbox" id="fillShape"> Formas rellenas</label>
+    </div>
+    <div class="row"><h3>Texto y pegatinas</h3>
+      <input type="text" id="txt" value="Hola" size="10" aria-label="Texto">
+      <select id="font" aria-label="Fuente">
+        <option value="Outfit">Outfit</option><option value="Impact">Impact</option>
+        <option value="Georgia">Georgia</option><option value="Comic Sans MS">Comic</option>
+        <option value="Courier New">Máquina</option><option value="cursive">Cursiva</option>
+      </select>
+      <span class="grid" id="emojis"></span>
+    </div>
+    <p class="note">Consejo: baja la <b>transparencia</b> para sombrear con suavidad. La <b>simetría</b> es perfecta para dibujos de cara.
+      Atajos: <b>B</b> pincel, <b>E</b> goma, <b>I</b> cuentagotas, <b>[</b> y <b>]</b> tamaño.</p>
+  </div>
+ 
+  <!-- SELLOS -->
+  <div class="pane" id="tab-sellos">
+    <div class="row"><h3>Sellos (usan el color elegido en Pintar; cada uno crea su capa)</h3>
+      <div class="grid" id="stampGrid"></div></div>
+    <div class="row"><h3>Texturas para toda la cara</h3>
+      <div class="grid" id="texGrid"></div></div>
+    <div class="row"><h3>Looks completos (varias capas listas para ajustar)</h3>
+      <div class="grid" id="lookGrid"></div></div>
+  </div>
+ 
+  <!-- IMAGEN -->
+  <div class="pane" id="tab-imagen">
+    <div class="row">
+      <label class="btn primary" style="cursor:pointer">Subir imagen<input type="file" id="file" accept="image/*" class="sr"></label>
+      <span class="note" style="margin:0">También puedes arrastrar una imagen a la página o pegarla con <b>Ctrl+V</b>.</span>
+    </div>
+    <div class="row"><h3>Colocar en la cara</h3><div class="grid" id="anchors"></div></div>
+    <div id="imgCtl">
+      <div class="row">
+        <label>Tamaño <input type="range" id="imSize" min="5" max="500" value="100"><b id="imSize_o">100</b>%</label>
+        <label>Giro <input type="range" id="imRot" min="-180" max="180" value="0"><b id="imRot_o">0</b>°</label>
+        <button id="btnFlip" class="sm">Voltear</button>
+      </div>
+      <div class="row adv">
+        <label>Brillo <input type="range" id="imBright" min="20" max="220" value="100"><b id="imBright_o">100</b>%</label>
+        <label>Contraste <input type="range" id="imContrast" min="20" max="220" value="100"><b id="imContrast_o">100</b>%</label>
+        <label>Saturación <input type="range" id="imSat" min="0" max="300" value="100"><b id="imSat_o">100</b>%</label>
+      </div>
+      <div class="row adv"><h3>Quitar fondo de la imagen</h3>
+        <label class="chk"><input type="checkbox" id="keyOn"> Hacer transparente este color</label>
+        <input type="color" id="keyColor" value="#ffffff" aria-label="Color a quitar">
+        <button class="sm" id="btnKeyCorner">Coger el de la esquina</button>
+        <label>Tolerancia <input type="range" id="keyTol" min="1" max="70" value="18"><b id="keyTol_o">18</b></label>
+      </div>
+    </div>
+    <p class="note" id="imNote">Sube una imagen o selecciona una capa de imagen. Con la herramienta <b>Mover imagen</b> arrastra para moverla,
+      usa la esquina para cambiar el tamaño y el círculo de arriba para girarla. La rueda del ratón también cambia el tamaño (con Mayús, gira).
+      La opacidad y la mezcla se ajustan en <b>Capas</b>; con “multiplicar” queda como un tatuaje.</p>
+  </div>
+ 
+  <!-- CAPAS -->
+  <div class="pane" id="tab-capas">
+    <div class="two">
+      <div>
+        <div id="layerList"></div>
+        <div class="row">
+          <button class="sm" id="lyNew">Nueva</button>
+          <button class="sm" id="lyDup">Duplicar</button>
+          <button class="sm" id="lyUp">Subir</button>
+          <button class="sm" id="lyDown">Bajar</button>
+          <button class="sm" id="lyBake">Convertir imagen en pintura</button>
+          <button class="sm" id="lyClear">Vaciar</button>
+          <button class="sm danger" id="lyDel">Eliminar</button>
+        </div>
+      </div>
+      <div id="lyProps">
+        <div class="row"><label>Nombre <input type="text" id="lyName" size="16"></label></div>
+        <div class="row"><label>Opacidad de la capa <input type="range" id="lyOpac" min="0" max="100" value="100"><b id="lyOpac_o">100</b>%</label></div>
+        <div class="row"><label>Mezcla
+          <select id="lyBlend">
+            <option value="source-over">Normal</option><option value="multiply">Multiplicar (tatuaje)</option>
+            <option value="screen">Pantalla (brillo)</option><option value="overlay">Superponer</option>
+            <option value="soft-light">Luz suave</option><option value="hard-light">Luz fuerte</option>
+            <option value="color-dodge">Sobreexponer</option><option value="darken">Oscurecer</option>
+            <option value="lighten">Aclarar</option><option value="difference">Diferencia</option>
+            <option value="hue">Matiz</option><option value="color">Color</option>
+          </select></label></div>
+        <div class="row"><label>Animación
+          <select id="lyAnim">
+            <option value="none">Ninguna</option><option value="pulso">Pulso</option>
+            <option value="parpadeo">Parpadeo</option><option value="arcoiris">Arcoíris (cambia de color)</option>
+          </select></label></div>
+        <div class="row"><button class="sm danger" id="lyAll">Borrar todas las capas</button></div>
+        <p class="note">Las capas de arriba se ven por encima. Haz clic en el ojo para ocultarlas.</p>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- CARAS -->
+  <div class="pane" id="tab-caras">
+    <div class="steps">
+      <div><b>Escanea a la primera persona</b> con el botón “Escanear cara”. Se guarda aquí abajo.</div>
+      <div>Que se ponga otra persona delante de la cámara (o usa “Dos personas”).</div>
+      <div>Pulsa <b>Poner en vivo</b> en la cara guardada: la segunda persona verá la cara de la primera, con el color de piel ajustado en tiempo real.</div>
+    </div>
+    <div class="row">
+      <button class="primary" id="btnScan2">Escanear y guardar cara</button>
+      <label class="btn" style="cursor:pointer">Cara desde una foto<input type="file" id="photoFile" accept="image/*" class="sr"></label>
+      <label>Modo
+        <select id="swapMode">
+          <option value="off">Sin cambio de cara</option>
+          <option value="donor">Poner la cara guardada en la persona viva</option>
+          <option value="cross">Intercambiar las caras de dos personas</option>
+        </select></label>
+    </div>
+    <div class="row">
+      <label>Adaptar color a la piel <input type="range" id="swapGrade" min="0" max="100" value="100"><b id="swapGrade_o">100</b>%</label>
+      <label class="adv">Opacidad del cambio <input type="range" id="swapOpac" min="0" max="100" value="100"><b id="swapOpac_o">100</b>%</label>
+      <label class="adv">Bordes suaves <input type="range" id="swapFeather" min="1" max="10" value="4"><b id="swapFeather_o">4</b></label>
+      <label class="chk adv"><input type="checkbox" id="keepHoles" checked> Mantener ojos y boca reales</label>
+    </div>
+    <div id="faceList"></div>
+    <p class="note" id="faceNote">Todavía no hay caras guardadas.</p>
+  </div>
+ 
+  <!-- EFECTOS -->
+  <div class="pane" id="tab-efectos">
+    <div class="row"><h3>Cómo se mezcla con tu piel</h3>
+      <label>Mezcla
+        <select id="blendSel">
+          <option value="0">Normal</option><option value="1">Multiplicar (tatuaje real)</option>
+          <option value="2">Superponer</option><option value="3">Luz suave</option>
+        </select></label>
+      <label>Intensidad general <input type="range" id="gAlpha" min="0" max="100" value="100"><b id="gAlpha_o">100</b>%</label>
+    </div>
+    <div class="row"><h3>Seguimiento y cámara</h3>
+      <label>Estabilizar <input type="range" id="smoothAmt" min="0" max="90" value="35"><b id="smoothAmt_o">35</b>%</label>
+      <label>Filtro de cámara
+        <select id="camFilter">
+          <option value="none">Ninguno</option><option value="grayscale(1)">Blanco y negro</option>
+          <option value="sepia(.9)">Sepia</option><option value="saturate(1.8) contrast(1.1)">Colores fuertes</option>
+          <option value="invert(1)">Negativo</option><option value="hue-rotate(90deg) saturate(1.4)">Psicodélico</option>
+          <option value="blur(2px)">Desenfocar</option>
+        </select></label>
+    </div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="liveMesh"> Ver la malla en directo</label>
+      <label class="chk"><input type="checkbox" id="hideCam"> Ocultar la cámara (solo el dibujo)</label>
+      <label class="chk"><input type="checkbox" id="mirror" checked> Modo espejo</label>
+    </div>
+    <div class="row"><label>Cámara <select id="camSel" aria-label="Elegir cámara"></select></label></div>
+    <p class="note">“Multiplicar” hace que el dibujo se vea como pintura sobre la piel, con tus sombras reales. “Estabilizar” reduce el temblor de la malla.
+      Las capas animadas (Capas → Animación) cambian solas en directo.</p>
+  </div>
+</section>
+</div>
+ 
+<dialog id="helpDlg" aria-labelledby="helpT">
+  <h2 id="helpT">Cómo se usa</h2>
+  <ol>
+    <li><b>Escanea:</b> ponte frente a la cámara, mira de frente y espera la cuenta atrás (o pulsa «Escanear cara»).</li>
+    <li><b>Decora:</b> en «Inicio» elige un look, o pinta en el panel del medio (tu cara estirada). Todo aparece en tu cara en directo.</li>
+    <li><b>Pon imágenes:</b> pestaña «Imagen» o arrastra una foto a la página. Muévela, cámbiale el tamaño y gírala.</li>
+    <li><b>Cambia de cara:</b> escanea a una persona, pon a otra delante y pulsa «Poner en vivo» en la cara guardada. El color de piel se ajusta solo.</li>
+    <li><b>Comparte:</b> los botones de foto y vídeo están debajo de la cámara.</li>
+  </ol>
+  <h3>Con el teclado</h3>
+  <ul>
+    <li><kbd>Tab</kbd> para moverte por la página. En el lienzo: <kbd>flechas</kbd> mueven el cursor, <kbd>Espacio</kbd> baja o levanta el pincel y <kbd>Enter</kbd> da un toque.</li>
+    <li>Con «Mover imagen»: <kbd>flechas</kbd> la mueven, <kbd>+</kbd> y <kbd>-</kbd> cambian el tamaño, <kbd>&lt;</kbd> y <kbd>&gt;</kbd> la giran.</li>
+    <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace, <kbd>Ctrl</kbd>+<kbd>Y</kbd> rehace, <kbd>[</kbd> y <kbd>]</kbd> cambian el tamaño del pincel.</li>
+    <li>Letras: <kbd>B</kbd> pincel, <kbd>E</kbd> goma, <kbd>I</kbd> cuentagotas, <kbd>F</kbd> rellenar, <kbd>P</kbd> purpurina, <kbd>A</kbd> arcoíris, <kbd>T</kbd> texto, <kbd>M</kbd> mover imagen.</li>
+  </ul>
+  <h3>Consejos</h3>
+  <ul>
+    <li>Usa buena luz y mira de frente al escanear.</li>
+    <li>Baja la «transparencia del color» para sombrear suave.</li>
+    <li>Activa la «Simetría» para pintar los dos lados a la vez.</li>
+    <li>En «Efectos en vivo» (modo completo), «Multiplicar» hace que el dibujo parezca pintado sobre la piel.</li>
+    <li>El «Modo fácil» esconde las herramientas avanzadas; el «Modo completo» las muestra todas.</li>
+  </ul>
+  <p><button id="helpClose" class="primary">Entendido</button></p>
+</dialog>
+ 
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js" crossorigin="anonymous"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const hexRGB = h => { h = h.replace('#',''); if(h.length===3) h = h.split('').map(x=>x+x).join(''); const n = parseInt(h,16); return [(n>>16)&255,(n>>8)&255,n&255]; };
+const rgba = (h,a) => { const [r,g,b] = hexRGB(h); return `rgba(${r},${g},${b},${a})`; };
+const rnd = (a,b) => a + Math.random()*(b-a);
+const canFilter = 'filter' in CanvasRenderingContext2D.prototype;
+ 
+/* ---------- elementos ---------- */
+const video = $('#video'), glLiveCv = $('#glLive'), liveUi = $('#liveUi'), lctx = liveUi.getContext('2d');
+const overlay = $('#overlay'), statusEl = $('#status'), chip = $('#chip'), camBox = $('#camBox');
+const paintBox = $('#paintBox'), skinView = $('#skinCv'), viewCv = $('#viewCv'), wireCv = $('#wireCv'), uiCv = $('#uiCv');
+const glViewCv = $('#glView'), view3d = $('#view3d');
+const vctx = viewCv.getContext('2d'), wctx = wireCv.getContext('2d'), uctx = uiCv.getContext('2d');
+const mk = () => document.createElement('canvas');
+const pcv = mk(), pctx = pcv.getContext('2d');                       // composición de capas
+const c3 = mk(), c3x = c3.getContext('2d', {willReadFrequently:true}); // piel + dibujo (3D / cuentagotas)
+const kcv = mk(), kctx = kcv.getContext('2d');                        // trazo en curso
+const bcv = mk(), bctx = bcv.getContext('2d');                        // base antes del trazo
+const tcv = mk(), tcx = tcv.getContext('2d');                         // temporal
+let lastSay = '';
+function say(t, k){ if(t === lastSay && (chip.dataset.k || '') === (k || '')) return; lastSay = t; statusEl.textContent = t; chip.dataset.k = k || ''; }
+ 
+/* ---------- estado ---------- */
+let vw = 1280, vh = 720;
+let lives = [], sm = [], frameN = 0, maxFaces = 1;
+let faces = [], faceSeq = 0, cur = null, donor = null;
+let texW = 0, texH = 0, uvPx = null, axis = 0, faceW = 1, box = null, skin = null, uvClip = null;
+let scanned = false, counting = false, seenSince = 0;
+let tris = [], edges = [], adj = [], dOval = [], dHole = [], idxArr = null;
+let dirty = true, liveDirty = true, compDirty = true;
+let layers = [], active = null, layerSeq = 0;
+let tool = 'pincel', color = '#ff2d6f', size = 22, opac = 1, hard = .85, sym = false, fillShape = false;
+let blendMode = 0, gAlpha = 1, smoothAmt = .35, showWire = false, showSkinView = true, liveMesh = false;
+let hideCam = false, mirror = true, camFilter = 'none';
+let swapMode = 'off', swapGrade = 1, swapOpac = 1, feather = 4, keepHoles = true, featherW = null;
+const ones = new Float32Array(468).fill(1);
+const undoStack = [], redoStack = [];
+ 
+/* ---------- topología de la malla ---------- */
+const OVAL = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+const EYE_R = [33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246];
+const EYE_L = [263,249,390,373,374,380,381,382,362,398,384,385,386,387,388,466];
+const LIPS_O = [61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185];
+const LIDS_R = [33,246,161,160,159,158,157,173,133], LIDS_L = [263,466,388,387,386,385,384,398,362];
+const JAW = [234,93,132,58,172,136,150,149,176,148,152,377,400,378,379,365,397,288,361,323,454];
+function hops(src){
+  const d = new Array(468).fill(99), q = [];
+  src.forEach(i => { d[i] = 0; q.push(i); });
+  for(let h=0; h<q.length; h++){ const i = q[h]; adj[i].forEach(j => { if(d[j] > d[i]+1){ d[j] = d[i]+1; q.push(j); } }); }
+  return d;
+}
+function buildTopology(){
+  const E = window.FACEMESH_TESSELATION || [];
+  edges = E.map(e => Array.isArray(e) ? e : [e.start, e.end]);
+  adj = Array.from({length:468}, () => new Set());
+  edges.forEach(([a,b]) => { adj[a].add(b); adj[b].add(a); });
+  const out = [];
+  edges.forEach(([a0,b0]) => { const a = Math.min(a0,b0), b = Math.max(a0,b0); adj[a].forEach(c => { if(c > b && adj[b].has(c)) out.push(a,b,c); }); });
+  tris = out; idxArr = new Uint16Array(out);
+  dOval = hops(OVAL); dHole = hops([...EYE_R, ...EYE_L, ...LIPS_O]);
+  featherW = featherWeights();
+}
+function featherWeights(){
+  const F = feather, Fh = Math.max(1.5, F*0.6), w = new Float32Array(468);
+  for(let i=0;i<468;i++){
+    let a = Math.min(1, dOval[i]/F);
+    if(keepHoles) a = Math.min(a, Math.min(1, dHole[i]/Fh));
+    w[i] = a*a*(3-2*a);
+  }
+  return w;
+}
+ 
+/* ---------- WebGL ---------- */
+function makeGL(canvas, depth){
+  const gl = canvas.getContext('webgl', {premultipliedAlpha:true, alpha:true, antialias:!!depth, depth:!!depth});
+  if(!gl) return null;
+  const VS = 'attribute vec3 p;attribute vec2 t;attribute float w;varying vec2 v;varying float vw;uniform float uUseW;' +
+             'void main(){v=t;vw=mix(1.0,w,uUseW);gl_Position=vec4(p,1.0);}';
+  const FS = 'precision mediump float;' +
+    'uniform sampler2D s;uniform sampler2D vid;uniform vec2 res;uniform int mode;uniform float g;' +
+    'uniform float grade;uniform vec3 mA;uniform vec3 sA;uniform vec3 mB;uniform vec3 sB;' +
+    'varying vec2 v;varying float vw;' +
+    'void main(){' +
+    ' vec4 t=texture2D(s,v);float a=t.a*g*vw;' +
+    ' if(a<=0.002){gl_FragColor=vec4(0.0);return;}' +
+    ' vec3 c=t.rgb/max(t.a,0.0001);' +
+    ' if(grade>0.0){vec3 r=clamp(sB/max(sA,vec3(0.02)),0.5,2.0);vec3 q=clamp((c-mA)*r+mB,0.0,1.0);c=mix(c,q,grade);}' +
+    ' if(mode>0){vec3 b=texture2D(vid,vec2(gl_FragCoord.x/res.x,1.0-gl_FragCoord.y/res.y)).rgb;' +
+    '  if(mode==1)c=b*c;else if(mode==2)c=mix(2.0*b*c,1.0-2.0*(1.0-b)*(1.0-c),step(0.5,b));else c=(1.0-2.0*c)*b*b+2.0*c*b;}' +
+    ' gl_FragColor=vec4(c*a,a);}';
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(pr); gl.useProgram(pr);
+  const L = n => gl.getAttribLocation(pr, n), Uf = n => gl.getUniformLocation(pr, n);
+  const aP = L('p'), aT = L('t'), aW = L('w');
+  const u = {s:Uf('s'), vid:Uf('vid'), res:Uf('res'), mode:Uf('mode'), g:Uf('g'), grade:Uf('grade'),
+    mA:Uf('mA'), sA:Uf('sA'), mB:Uf('mB'), sB:Uf('sB'), useW:Uf('uUseW')};
+  const posB = gl.createBuffer(), idxB = gl.createBuffer(), dynT = gl.createBuffer();
+  const meshes = {}, texs = {};
+  let n = 0;
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  if(depth) gl.enable(gl.DEPTH_TEST);
+  const T = name => {
+    if(!texs[name]){
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,0]));
+      texs[name] = {tex:t};
+    }
+    return texs[name];
+  };
+  T('vid');
+  return {
+    gl,
+    setIdx(idx){ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxB); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); n = idx.length; },
+    mesh(name, uvs, w){
+      const m = meshes[name] || (meshes[name] = {uvB:gl.createBuffer(), wB:gl.createBuffer()});
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.uvB); gl.bufferData(gl.ARRAY_BUFFER, uvs, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.wB); gl.bufferData(gl.ARRAY_BUFFER, w || ones, gl.DYNAMIC_DRAW);
+    },
+    setW(name, w){ const m = meshes[name]; if(!m) return; gl.bindBuffer(gl.ARRAY_BUFFER, m.wB); gl.bufferData(gl.ARRAY_BUFFER, w, gl.DYNAMIC_DRAW); },
+    upload(name, src, premult){
+      const o = T(name); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, o.tex);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!premult);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    },
+    target(name, w, h){
+      const o = T(name); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, o.tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      if(!o.fbo) o.fbo = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, o.fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, o.tex, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); o.w = w; o.h = h;
+    },
+    clear(target){
+      if(target && texs[target] && texs[target].fbo){ gl.bindFramebuffer(gl.FRAMEBUFFER, texs[target].fbo); gl.viewport(0,0,texs[target].w,texs[target].h); }
+      else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0,0,canvas.width,canvas.height); }
+      gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    },
+    draw(pos, meshName, texName, o){
+      o = o || {};
+      const m = meshes[meshName], tx = texs[texName];
+      if(!m || !tx || !n) return;
+      let rw = canvas.width, rh = canvas.height;
+      if(o.target && texs[o.target] && texs[o.target].fbo){
+        const tg = texs[o.target]; gl.bindFramebuffer(gl.FRAMEBUFFER, tg.fbo); gl.viewport(0,0,tg.w,tg.h); rw = tg.w; rh = tg.h;
+      }else{ gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0,0,canvas.width,canvas.height); }
+      gl.bindBuffer(gl.ARRAY_BUFFER, posB); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
+      if(o.uv){ gl.bindBuffer(gl.ARRAY_BUFFER, dynT); gl.bufferData(gl.ARRAY_BUFFER, o.uv, gl.DYNAMIC_DRAW); }
+      else gl.bindBuffer(gl.ARRAY_BUFFER, m.uvB);
+      gl.enableVertexAttribArray(aT); gl.vertexAttribPointer(aT, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.wB);
+      gl.enableVertexAttribArray(aW); gl.vertexAttribPointer(aW, 1, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxB);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx.tex);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texs.vid.tex);
+      gl.uniform1i(u.s, 0); gl.uniform1i(u.vid, 1); gl.uniform2f(u.res, rw, rh);
+      gl.uniform1i(u.mode, o.mode || 0); gl.uniform1f(u.g, o.g == null ? 1 : o.g);
+      gl.uniform1f(u.useW, o.useW ? 1 : 0);
+      const gr = o.grade || 0; gl.uniform1f(u.grade, gr);
+      const z = [0,0,0]; gl.uniform3fv(u.mA, o.mA || z); gl.uniform3fv(u.sA, o.sA || [1,1,1]);
+      gl.uniform3fv(u.mB, o.mB || z); gl.uniform3fv(u.sB, o.sB || [1,1,1]);
+      gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0);
+    }
+  };
+}
+const live = makeGL(glLiveCv, false);
+const view = makeGL(glViewCv, true);
+ 
+/* ---------- estadísticas de color de la piel ---------- */
+function makeStatter(w, h){
+  const a = mk(), m = mk(); a.width = m.width = w; a.height = m.height = h;
+  const ac = a.getContext('2d', {willReadFrequently:true}), mc = m.getContext('2d', {willReadFrequently:true});
+  return (src, sw, sh, pt) => {
+    mc.globalCompositeOperation = 'source-over'; mc.clearRect(0,0,w,h); mc.fillStyle = '#fff';
+    const path = ring => { mc.beginPath(); ring.forEach((i,k) => { const p = pt(i), x = p[0]/sw*w, y = p[1]/sh*h; k ? mc.lineTo(x,y) : mc.moveTo(x,y); }); mc.closePath(); };
+    path(OVAL); mc.fill();
+    mc.globalCompositeOperation = 'destination-out';
+    [EYE_R, EYE_L, LIPS_O].forEach(r => { path(r); mc.fill(); });
+    mc.globalCompositeOperation = 'source-over';
+    ac.clearRect(0,0,w,h); ac.drawImage(src, 0, 0, sw, sh, 0, 0, w, h);
+    const d = ac.getImageData(0,0,w,h).data, md = mc.getImageData(0,0,w,h).data;
+    let c = 0; const s1 = [0,0,0], s2 = [0,0,0];
+    for(let i=0;i<d.length;i+=4){
+      if(md[i+3] > 200 && d[i+3] > 200){ c++; for(let k=0;k<3;k++){ const v = d[i+k]/255; s1[k] += v; s2[k] += v*v; } }
+    }
+    if(c < 40) return null;
+    const mean = s1.map(x => x/c), std = s2.map((x,k) => Math.sqrt(Math.max(x/c - mean[k]*mean[k], 0.0004)));
+    return {m:mean, s:std};
+  };
+}
+let liveStatter = null;
+ 
+/* ---------- cámara y detector ---------- */
+let fm = null, fmPhoto = null, photoResolve = null;
+const FM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/';
+let camStream = null, camDevices = [];
+async function openCam(deviceId){
+  if(camStream) camStream.getTracks().forEach(t => t.stop());
+  const v = {width:{ideal:1280}, height:{ideal:720}};
+  if(deviceId) v.deviceId = {exact:deviceId}; else v.facingMode = 'user';
+  camStream = await navigator.mediaDevices.getUserMedia({video:v, audio:false});
+  video.srcObject = camStream; await video.play();
+  vw = video.videoWidth; vh = video.videoHeight;
+  glLiveCv.width = liveUi.width = vw; glLiveCv.height = liveUi.height = vh;
+  camBox.style.aspectRatio = vw + '/' + vh; camBox.style.setProperty('--ar', vw/vh);
+  liveStatter = makeStatter(160, Math.round(160*vh/vw));
+  sm = []; lives = [];
+  const fmode = camStream.getVideoTracks()[0].getSettings().facingMode;
+  if(fmode === 'environment'){ mirror = false; $('#mirror').checked = false; $('#mir').classList.remove('flip'); }
+}
+async function listCams(){
+  try{
+    const all = await navigator.mediaDevices.enumerateDevices();
+    camDevices = all.filter(d => d.kind === 'videoinput');
+    const sel = $('#camSel'); sel.innerHTML = '';
+    camDevices.forEach((d,i) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || ('Cámara ' + (i+1)); sel.appendChild(o); });
+    const id = camStream && camStream.getVideoTracks()[0].getSettings().deviceId; if(id) sel.value = id;
+    $('#btnCamNext').hidden = camDevices.length < 2;
+  }catch(e){ console.warn(e); }
+}
+async function startCam(){
+  try{ await openCam(null); }catch(err){ say('No se pudo abrir la cámara. Dale permiso y recarga (hace falta https).', 'bad'); throw err; }
+  listCams();
+}
+function initFM(){
+  if(typeof FaceMesh === 'undefined'){ say('No se pudo cargar el detector de caras. Revisa tu conexión.', 'bad'); return false; }
+  buildTopology();
+  fm = new FaceMesh({locateFile: f => FM_URL + f});
+  fm.setOptions({maxNumFaces:maxFaces, refineLandmarks:false, minDetectionConfidence:.5, minTrackingConfidence:.5});
+  fm.onResults(onResults);
+  return true;
+}
+async function loop(){
+  if(video.readyState >= 2){ try{ await fm.send({image:video}); }catch(e){ console.warn(e); } }
+  requestAnimationFrame(loop);
+}
+function smoothLm(raw, i){
+  const k = 1 - smoothAmt; let s = sm[i];
+  if(!s){ s = sm[i] = raw.map(p => ({x:p.x, y:p.y, z:p.z})); return s; }
+  for(let j=0;j<468;j++){ const p = raw[j], q = s[j]; q.x += (p.x-q.x)*k; q.y += (p.y-q.y)*k; q.z += (p.z-q.z)*k; }
+  return s;
+}
+let wantPhoto = false, rec = null, recCv = null, recCtx = null, recChunks = [];
+function onResults(res){
+  frameN++;
+  const raws = res.multiFaceLandmarks || [];
+  sm.length = raws.length;
+  const prev = lives;
+  lives = raws.map((raw,i) => ({raw, lm:smoothLm(raw,i), stats:(prev[i] && prev[i].stats) || null}));
+  if(liveStatter && (swapMode !== 'off') && frameN % 3 === 0){
+    lives.forEach(L => {
+      const st = liveStatter(video, vw, vh, i => [L.lm[i].x*vw, L.lm[i].y*vh]);
+      if(st){ if(!L.stats) L.stats = st; else for(let k=0;k<3;k++){ L.stats.m[k] += (st.m[k]-L.stats.m[k])*.25; L.stats.s[k] += (st.s[k]-L.stats.s[k])*.25; } }
+    });
+  }
+  if(lives.length){
+    if(!seenSince) seenSince = performance.now();
+    if(!faces.length && !counting && performance.now() - seenSince > 1400) startScan();
+    if(!counting) statusMsg();
+  }else{
+    seenSince = 0;
+    if(!counting) say('No veo ninguna cara. Ponte frente a la cámara con buena luz.', '');
+  }
+  renderLive();
+  drawLiveMesh();
+  if(wantPhoto){ wantPhoto = false; takePhoto(); }
+  if(rec && recCtx) drawFrame(recCtx);
+}
+function statusMsg(){
+  if(!faces.length) say('Cara detectada. Escaneando enseguida…', 'ok');
+  else if(swapMode === 'donor' && donor) say('Cambio de cara activo: se ve «' + donor.name + '».', 'ok');
+  else if(swapMode === 'cross') say(lives.length >= 2 ? 'Caras intercambiadas entre las dos personas.' : 'Falta la segunda persona delante de la cámara.', lives.length >= 2 ? 'ok' : '');
+  else say('Cara detectada. Pinta en el panel del medio.', 'ok');
+}
+ 
+/* ---------- dibujo en directo ---------- */
+function livePos(lm){
+  const p = new Float32Array(468*3);
+  for(let i=0;i<468;i++){ p[i*3] = lm[i].x*2-1; p[i*3+1] = 1-lm[i].y*2; }
+  return p;
+}
+function renderLive(){
+  if(!live) return;
+  live.clear(null);
+  if(!scanned || !lives.length) return;
+  if(liveDirty){ live.upload('paint', pcv, true); liveDirty = false; }
+  const needVid = blendMode > 0 || swapMode === 'cross';
+  if(needVid && video.readyState >= 2) live.upload('vid', video, false);
+  const cross = swapMode === 'cross' && lives.length >= 2;
+  if(cross){
+    for(let j=0;j<2;j++){
+      const tc = new Float32Array(468*2);
+      for(let i=0;i<468;i++){ tc[i*2] = lives[j].lm[i].x; tc[i*2+1] = lives[j].lm[i].y; }
+      live.clear('xf'+j);
+      live.draw(uvClip, 'paint', 'vid', {target:'xf'+j, uv:tc, useW:0});
+    }
+  }
+  lives.forEach((L,i) => {
+    const pos = livePos(L.lm);
+    const swapO = {g:swapOpac, useW:1};
+    if(swapMode === 'donor' && donor){
+      if(donor.stats && L.stats && swapGrade > 0) Object.assign(swapO, {grade:swapGrade, mA:donor.stats.m, sA:donor.stats.s, mB:L.stats.m, sB:L.stats.s});
+      live.draw(pos, 'donor', 'donor', swapO);
+    }else if(cross){
+      const o = lives[1-i];
+      if(o.stats && L.stats && swapGrade > 0) Object.assign(swapO, {grade:swapGrade, mA:o.stats.m, sA:o.stats.s, mB:L.stats.m, sB:L.stats.s});
+      live.draw(pos, 'cross', 'xf'+(1-i), swapO);
+    }
+    live.draw(pos, 'paint', 'paint', {mode:blendMode, g:gAlpha});
+  });
+}
+function drawLiveMesh(){
+  lctx.clearRect(0,0,vw,vh);
+  if(!liveMesh) return;
+  lctx.strokeStyle = 'rgba(63,224,197,.55)'; lctx.lineWidth = 1;
+  lives.forEach(L => {
+    lctx.beginPath();
+    edges.forEach(([a,b]) => { lctx.moveTo(L.lm[a].x*vw, L.lm[a].y*vh); lctx.lineTo(L.lm[b].x*vw, L.lm[b].y*vh); });
+    lctx.stroke();
+  });
+}
+ 
+/* ---------- construir una cara escaneada ---------- */
+function drawTri(ctx, img, P, uv, a, b, c){
+  const sx = [P[a].x,P[b].x,P[c].x], sy = [P[a].y,P[b].y,P[c].y];
+  const dx = [uv[a*2],uv[b*2],uv[c*2]], dy = [uv[a*2+1],uv[b*2+1],uv[c*2+1]];
+  const e1x = sx[1]-sx[0], e1y = sy[1]-sy[0], e2x = sx[2]-sx[0], e2y = sy[2]-sy[0];
+  const det = e1x*e2y - e1y*e2x; if(Math.abs(det) < 1e-6) return;
+  const f1x = dx[1]-dx[0], f1y = dy[1]-dy[0], f2x = dx[2]-dx[0], f2y = dy[2]-dy[0];
+  const A = (f1x*e2y - f2x*e1y)/det, C = (-f1x*e2x + f2x*e1x)/det;
+  const B = (f1y*e2y - f2y*e1y)/det, D = (-f1y*e2x + f2y*e1x)/det;
+  const E = dx[0] - A*sx[0] - C*sy[0], F = dy[0] - B*sx[0] - D*sy[0];
+  const gx = (dx[0]+dx[1]+dx[2])/3, gy = (dy[0]+dy[1]+dy[2])/3;
+  ctx.save(); ctx.beginPath();
+  for(let k=0;k<3;k++){
+    const vx = dx[k]-gx, vy = dy[k]-gy, l = Math.hypot(vx,vy) || 1, px = dx[k]+vx/l*0.9, py = dy[k]+vy/l*0.9;
+    k ? ctx.lineTo(px,py) : ctx.moveTo(px,py);
+  }
+  ctx.closePath(); ctx.clip(); ctx.setTransform(A,B,C,D,E,F); ctx.drawImage(img, 0, 0); ctx.restore();
+}
+function buildFace(src, w, h, lmN, name){
+  const P = lmN.map(p => ({x:p.x*w, y:p.y*h, z:p.z*w}));
+  const meanX = P.reduce((s,p) => s+p.x, 0)/468;
+  const R = Math.hypot(P[234].x-P[454].x, P[234].y-P[454].y)/2;
+  const zAxis = P[1].z + R;
+  const raw = P.map(p => { const d = Math.max(zAxis - p.z, R*0.02); return [-Math.atan2(p.x-meanX, d)*R, p.y]; });
+  let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
+  raw.forEach(([u,v]) => { u0=Math.min(u0,u); u1=Math.max(u1,u); v0=Math.min(v0,v); v1=Math.max(v1,v); });
+  const pu = (u1-u0)*0.04, pv = (v1-v0)*0.04; u0-=pu; u1+=pu; v0-=pv; v1+=pv;
+  const sc = 900/(u1-u0), tw = 900, th = Math.round((v1-v0)*sc);
+  const uv = new Float32Array(936), uvN = new Float32Array(936);
+  raw.forEach(([u,v],i) => { uv[i*2] = (u-u0)*sc; uv[i*2+1] = (v-v0)*sc; uvN[i*2] = uv[i*2]/tw; uvN[i*2+1] = uv[i*2+1]/th; });
+  const skinC = mk(); skinC.width = tw; skinC.height = th; const sx = skinC.getContext('2d');
+  for(let i=0;i<tris.length;i+=3) drawTri(sx, src, P, uv, tris[i], tris[i+1], tris[i+2]);
+  const cx = meanX, cy = P.reduce((s,p) => s+p.y, 0)/468, cz = P.reduce((s,p) => s+p.z, 0)/468;
+  const pos3 = new Float32Array(936*1.5);
+  P.forEach((p,i) => { pos3[i*3] = -(p.x-cx); pos3[i*3+1] = -(p.y-cy); pos3[i*3+2] = -(p.z-cz); });
+  const U2 = i => [uv[i*2], uv[i*2+1]];
+  const fw = Math.hypot(U2(234)[0]-U2(454)[0], U2(234)[1]-U2(454)[1]);
+  let stats = null;
+  try{ stats = makeStatter(200, Math.round(200*th/tw))(skinC, tw, th, U2); }catch(e){ console.warn(e); }
+  const thumb = mk(); thumb.width = 120; thumb.height = Math.round(120*th/tw);
+  thumb.getContext('2d').drawImage(skinC, 0, 0, thumb.width, thumb.height);
+  return {id:++faceSeq, name, skin:skinC, uv, uvN, tw, th, scan3D:{pos:pos3, s:Math.max(v1-v0, (u1-u0)*0.9)/2*1.1},
+    axis:(U2(168)[0]+U2(1)[0]+U2(152)[0])/3, faceW:fw,
+    box:{x0:Math.min(...raw.map((_,i)=>uv[i*2])), x1:Math.max(...raw.map((_,i)=>uv[i*2])), y0:Math.min(...raw.map((_,i)=>uv[i*2+1])), y1:Math.max(...raw.map((_,i)=>uv[i*2+1]))},
+    stats, thumb};
+}
+function sizeCanvases(){
+  [skinView, viewCv, wireCv, uiCv, pcv, c3, kcv, bcv, tcv].forEach(c => { c.width = texW; c.height = texH; });
+  paintBox.style.aspectRatio = texW + '/' + texH;
+}
+function setActiveFace(f){
+  const oW = texW, oH = texH;
+  cur = f; texW = f.tw; texH = f.th; uvPx = f.uv; axis = f.axis; faceW = f.faceW; box = f.box; skin = f.skin;
+  sizeCanvases();
+  if(layers.length && oW) relayer(oW, oH);
+  else if(!layers.length){ const L = makeLayer('paint', 'Capa 1'); layers.push(L); active = L; }
+  undoStack.length = 0; redoStack.length = 0;
+  skinView.getContext('2d').drawImage(f.skin, 0, 0);
+  uvClip = new Float32Array(936*1.5);
+  for(let i=0;i<468;i++){ uvClip[i*3] = f.uv[i*2]/texW*2-1; uvClip[i*3+1] = f.uv[i*2+1]/texH*2-1; }
+  if(live){
+    live.setIdx(idxArr); live.mesh('paint', f.uvN, ones); live.mesh('cross', f.uvN, featherW);
+    const fw = 480, fh = Math.round(480*texH/texW); live.target('xf0', fw, fh); live.target('xf1', fw, fh);
+  }
+  if(view){ view.setIdx(idxArr); view.mesh('m', f.uvN, ones); }
+  glViewCv.width = glViewCv.height = 700;
+  scanned = true; dirty = true; liveDirty = true; compDirty = true;
+  drawWire(); drawUI(); refreshLayers(); refreshFaces();
+}
+function addFace(f, activate){
+  faces.push(f);
+  if(activate || !cur) setActiveFace(f); else refreshFaces();
+  updateSteps();
+}
+ 
+/* ---------- escaneo ---------- */
+function startScan(){
+  if(counting) return;
+  if(!lives.length){ say('No te veo todavía. Ponte frente a la cámara.', ''); return; }
+  counting = true; camBox.classList.add('scanning');
+  let n = 3;
+  const tick = () => {
+    if(n > 0){ overlay.innerHTML = '<div><b>' + n + '</b>Mira de frente, sin moverte</div>'; say('Escaneando…', ''); n--; setTimeout(tick, 900); return; }
+    overlay.innerHTML = ''; camBox.classList.remove('scanning');
+    if(!lives.length){ counting = false; seenSince = 0; say('Se perdió la cara. Vuelve a intentarlo.', ''); return; }
+    doScan(); counting = false;
+  };
+  tick();
+}
+function doScan(){
+  const raw = lives[0].raw;
+  const src = mk(); src.width = vw; src.height = vh; src.getContext('2d').drawImage(video, 0, 0, vw, vh);
+  const f = buildFace(src, vw, vh, raw, 'Cara ' + (faceSeq+1));
+  addFace(f, true); flash();
+  say('Escaneo listo y guardado en «Caras». Pinta o cambia de cara.', 'ok');
+}
+function flash(){ const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+async function faceFromPhoto(file){
+  say('Buscando la cara en la foto…', '');
+  const img = new Image();
+  img.onload = async () => {
+    const k = Math.min(1, 1280/Math.max(img.width, img.height));
+    const c = mk(); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    try{
+      if(!fmPhoto){
+        fmPhoto = new FaceMesh({locateFile: f => FM_URL + f});
+        fmPhoto.setOptions({staticImageMode:true, maxNumFaces:1, refineLandmarks:false, minDetectionConfidence:.4});
+        fmPhoto.onResults(r => { if(photoResolve){ photoResolve((r.multiFaceLandmarks && r.multiFaceLandmarks[0]) || null); photoResolve = null; } });
+      }
+      const lm = await new Promise(async res => { photoResolve = res; setTimeout(() => { if(photoResolve){ photoResolve(null); photoResolve = null; } }, 15000); try{ await fmPhoto.send({image:c}); }catch(e){ res(null); } });
+      if(!lm){ say('No he encontrado ninguna cara en esa foto.', 'bad'); return; }
+      const f = buildFace(c, c.width, c.height, lm, 'Foto ' + (faceSeq+1));
+      addFace(f, !cur); say('Cara de la foto guardada en «Caras».', 'ok');
+    }catch(e){ console.warn(e); say('No se pudo leer la foto.', 'bad'); }
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(file);
+}
+ 
+/* ---------- capas ---------- */
+function newCanvas(){ const c = mk(); c.width = texW; c.height = texH; return c; }
+function makeLayer(type, name){
+  const cv = newCanvas();
+  return {id:++layerSeq, type, name, visible:true, opacity:1, blend:'source-over', anim:'none', cv, ctx:cv.getContext('2d', {willReadFrequently:true}),
+    img:null, natW:0, natH:0, tf:null, flt:{b:100,c:100,s:100}, key:{on:false, color:'#ffffff', tol:18}, proc:null};
+}
+function relayer(oW, oH){
+  const kx = texW/oW, ky = texH/oH;
+  layers.forEach(L => {
+    const nc = newCanvas(); nc.getContext('2d').drawImage(L.cv, 0, 0, texW, texH);
+    L.cv = nc; L.ctx = nc.getContext('2d', {willReadFrequently:true});
+    if(L.type === 'image' && L.tf){ L.tf.cx *= kx; L.tf.cy *= ky; L.tf.s *= kx; renderImageLayer(L); }
+  });
+}
+function hasAnim(){ return layers.some(L => L.visible && L.anim !== 'none'); }
+function compose(t){
+  pctx.setTransform(1,0,0,1,0,0); pctx.clearRect(0,0,texW,texH);
+  for(const L of layers){
+    if(!L.visible) continue;
+    let a = L.opacity;
+    if(L.anim === 'pulso') a *= 0.3 + 0.7*(0.5+0.5*Math.sin(t*3));
+    else if(L.anim === 'parpadeo') a *= (Math.floor(t*3) % 2 === 0) ? 1 : 0;
+    pctx.globalAlpha = a; pctx.globalCompositeOperation = L.blend;
+    const rb = L.anim === 'arcoiris' && canFilter;
+    if(rb) pctx.filter = 'hue-rotate(' + ((t*80) % 360) + 'deg)';
+    pctx.drawImage(L.cv, 0, 0);
+    if(rb) pctx.filter = 'none';
+  }
+  pctx.globalAlpha = 1; pctx.globalCompositeOperation = 'source-over';
+  vctx.clearRect(0,0,texW,texH); vctx.drawImage(pcv, 0, 0);
+}
+function frame(ms){
+  requestAnimationFrame(frame);
+  if(!scanned) return;
+  if(dirty || hasAnim()){ compose(ms/1000); liveDirty = true; compDirty = true; dirty = false; }
+  render3D(ms);
+}
+function pushUndo(e){ undoStack.push(e); if(undoStack.length > 14) undoStack.shift(); redoStack.length = 0; }
+function doUndo(){ const e = undoStack.pop(); if(!e) return; e.toggle(); redoStack.push(e); dirty = true; refreshLayers(); }
+function doRedo(){ const e = redoStack.pop(); if(!e) return; e.toggle(); undoStack.push(e); dirty = true; refreshLayers(); }
+function layerEntry(L, index){
+  return {L, index, toggle(){
+    const i = layers.indexOf(this.L);
+    if(i >= 0){ layers.splice(i,1); if(active === this.L) active = layers[Math.min(i, layers.length-1)] || null; }
+    else { layers.splice(this.index, 0, this.L); active = this.L; }
+  }};
+}
+function insertLayer(L){
+  const idx = active ? layers.indexOf(active)+1 : layers.length;
+  layers.splice(idx, 0, L); active = L; pushUndo(layerEntry(L, idx)); refreshLayers();
+}
+function deleteLayer(L){
+  const i = layers.indexOf(L); if(i < 0) return;
+  layers.splice(i,1); active = layers[Math.min(i, layers.length-1)] || null;
+  pushUndo(layerEntry(L, i)); dirty = true; refreshLayers();
+}
+function moveLayer(dir){
+  if(!active) return; const i = layers.indexOf(active), j = i + dir; if(j < 0 || j >= layers.length) return;
+  const e = {order:layers.slice(), toggle(){ const c = layers.slice(); layers.splice(0, layers.length, ...this.order); this.order = c; }};
+  const t = layers[i]; layers[i] = layers[j]; layers[j] = t; pushUndo(e); dirty = true; refreshLayers();
+}
+function refreshLayers(){
+  const boxEl = $('#layerList'); boxEl.innerHTML = '';
+  [...layers].reverse().forEach(L => {
+    const row = document.createElement('div'); row.className = 'lrow' + (L === active ? ' act' : '');
+    const eye = document.createElement('button'); eye.className = 'eye sm'; eye.textContent = L.visible ? 'Ver' : 'Oculta'; eye.setAttribute('aria-label', (L.visible ? 'Ocultar' : 'Mostrar') + ' la capa ' + L.name);
+    eye.onclick = ev => { ev.stopPropagation(); L.visible = !L.visible; dirty = true; refreshLayers(); };
+    const th = mk(); th.width = 30; th.height = 40; if(texW) th.getContext('2d').drawImage(L.cv, 0, 0, 30, 40);
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = (L.type === 'image' ? '[img] ' : '') + L.name;
+    th.setAttribute('aria-hidden', 'true'); row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-label', 'Elegir la capa ' + L.name);
+    row.append(eye, th, nm); row.onclick = () => { active = L; refreshLayers(); };
+    row.onkeydown = ev => { if(ev.target === row && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); active = L; refreshLayers(); const r = $('.lrow.act'); if(r) r.focus(); } };
+    boxEl.appendChild(row);
+  });
+  syncUI(); drawUI();
+}
+function syncUI(){
+  const L = active, has = !!L;
+  $('#lyProps').classList.toggle('dis', !has);
+  if(has){
+    $('#lyName').value = L.name; $('#lyOpac').value = Math.round(L.opacity*100); $('#lyOpac_o').textContent = Math.round(L.opacity*100);
+    $('#lyBlend').value = L.blend; $('#lyAnim').value = L.anim;
+  }
+  const im = has && L.type === 'image';
+  $('#imgCtl').classList.toggle('dis', !im);
+  if(im){
+    $('#imSize').value = Math.round(L.tf.s*100/(L.baseS||1)); $('#imSize_o').textContent = $('#imSize').value;
+    $('#imRot').value = Math.round(L.tf.rot*180/Math.PI); $('#imRot_o').textContent = $('#imRot').value;
+    $('#imBright').value = L.flt.b; $('#imBright_o').textContent = L.flt.b;
+    $('#imContrast').value = L.flt.c; $('#imContrast_o').textContent = L.flt.c;
+    $('#imSat').value = L.flt.s; $('#imSat_o').textContent = L.flt.s;
+    $('#keyOn').checked = L.key.on; $('#keyColor').value = L.key.color; $('#keyTol').value = L.key.tol; $('#keyTol_o').textContent = L.key.tol;
+  }
+}
+ 
+/* ---------- imágenes en la cara ---------- */
+function loadImageFile(file){
+  if(!file || !file.type.startsWith('image/')) return;
+  if(!scanned){ say('Primero escanea tu cara y luego pon la imagen.', ''); return; }
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 1024/Math.max(img.width, img.height));
+    const c = mk(); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const L = makeLayer('image', (file.name || 'Imagen').replace(/\.[^.]+$/, '').slice(0, 18));
+    L.img = c; L.natW = c.width; L.natH = c.height;
+    L.baseS = (faceW*0.55)/c.width;
+    L.tf = {cx:(box.x0+box.x1)/2, cy:(U(168)[1]+U(2)[1])/2, s:L.baseS, rot:0, flip:false};
+    renderImageLayer(L); insertLayer(L); setTool('mover'); mark('decor'); selectTab('imagen');
+    URL.revokeObjectURL(img.src); say('Imagen puesta. Arrástrala, cambia el tamaño o elige un sitio en la pestaña Imagen.', 'ok');
+  };
+  img.src = URL.createObjectURL(file);
+}
+function renderImageLayer(L){
+  const c = L.ctx; c.save(); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,texW,texH);
+  if(L.img){
+    const src = L.proc || L.img, t = L.tf, w = L.natW*t.s, h = L.natH*t.s;
+    if(canFilter) c.filter = `brightness(${L.flt.b}%) contrast(${L.flt.c}%) saturate(${L.flt.s}%)`;
+    c.translate(t.cx, t.cy); c.rotate(t.rot); c.scale(t.flip ? -1 : 1, 1); c.drawImage(src, -w/2, -h/2, w, h);
+  }
+  c.restore(); dirty = true;
+}
+function applyKey(L){
+  if(!L.key.on){ L.proc = null; return; }
+  const cv = mk(); cv.width = L.natW; cv.height = L.natH; const c = cv.getContext('2d', {willReadFrequently:true});
+  c.drawImage(L.img, 0, 0); const d = c.getImageData(0,0,cv.width,cv.height), a = d.data;
+  const [kr,kg,kb] = hexRGB(L.key.color), tol = L.key.tol, soft = 12;
+  for(let i=0;i<a.length;i+=4){
+    const dr = a[i]-kr, dg = a[i+1]-kg, db = a[i+2]-kb, dd = Math.sqrt(dr*dr+dg*dg+db*db)/441.67*100;
+    if(dd < tol) a[i+3] = 0; else if(dd < tol+soft) a[i+3] = a[i+3]*(dd-tol)/soft;
+  }
+  c.putImageData(d, 0, 0); L.proc = cv;
+}
+function imgGeom(L){
+  const t = L.tf, w = L.natW*t.s, h = L.natH*t.s, co = Math.cos(t.rot), si = Math.sin(t.rot);
+  const W = (lx,ly) => [t.cx + lx*co - ly*si, t.cy + lx*si + ly*co];
+  return {t, w, h, co, si, W, corners:[W(-w/2,-h/2), W(w/2,-h/2), W(w/2,h/2), W(-w/2,h/2)], hs:W(w/2,h/2), hr:W(0,-h/2-60)};
+}
+let tfSnap = null;
+function tfEntry(L, before){
+  return {L, tf:before, toggle(){ const c = {...this.L.tf}; this.L.tf = this.tf; this.tf = c; renderImageLayer(this.L); }};
+}
+function setTf(fn){
+  const L = active; if(!L || L.type !== 'image') return;
+  if(!tfSnap) tfSnap = {...L.tf};
+  fn(L.tf); renderImageLayer(L); drawUI();
+}
+function commitTf(){ if(tfSnap && active && active.type === 'image'){ pushUndo(tfEntry(active, tfSnap)); } tfSnap = null; syncUI(); }
+const ANCHORS = {
+  cara:['Toda la cara'], frente:['Frente'], ojos:['Ojos'], nariz:['Nariz'], mejilla1:['Mejilla izq.'], mejilla2:['Mejilla der.'], boca:['Boca'], barbilla:['Barbilla']
+};
+function placeAnchor(k){
+  const L = active; if(!L || L.type !== 'image'){ say('Selecciona o sube una imagen primero.', ''); return; }
+  const snap = {...L.tf}; let c, wd;
+  if(k === 'cara'){ const bw = box.x1-box.x0, bh = box.y1-box.y0; L.tf.cx = (box.x0+box.x1)/2; L.tf.cy = (box.y0+box.y1)/2; L.tf.s = Math.max(bw/L.natW, bh/L.natH); L.tf.rot = 0; }
+  else{
+    if(k === 'frente'){ c = mid(U(10), U(168), .45); wd = faceW*0.7; }
+    else if(k === 'ojos'){ c = mid(mid(U(33),U(133)), mid(U(263),U(362))); wd = faceW*0.9; }
+    else if(k === 'nariz'){ c = U(4); wd = faceW*0.26; }
+    else if(k === 'mejilla1'){ c = U(425); wd = faceW*0.26; }
+    else if(k === 'mejilla2'){ c = U(205); wd = faceW*0.26; }
+    else if(k === 'boca'){ c = mid(U(13), U(14)); wd = dst(U(61),U(291))*1.35; }
+    else { c = mid(U(152), U(17), .35); wd = faceW*0.42; }
+    L.tf.cx = c[0]; L.tf.cy = c[1]; L.tf.s = wd/L.natW; L.tf.rot = 0;
+  }
+  pushUndo(tfEntry(L, snap)); renderImageLayer(L); drawUI(); syncUI();
+}
+ 
+/* ---------- utilidades de geometría ---------- */
+const U = i => [uvPx[i*2], uvPx[i*2+1]];
+const mid = (a,b,t=.5) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];
+const dst = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
+const pts = l => l.map(U);
+function smoothPath(c, p, close){
+  const n = p.length; c.beginPath();
+  if(close){
+    const m0 = mid(p[n-1], p[0]); c.moveTo(m0[0], m0[1]);
+    for(let i=0;i<n;i++){ const q = p[i], m = mid(q, p[(i+1)%n]); c.quadraticCurveTo(q[0], q[1], m[0], m[1]); }
+    c.closePath();
+  }else{
+    c.moveTo(p[0][0], p[0][1]);
+    for(let i=1;i<n-1;i++){ const m = mid(p[i], p[i+1]); c.quadraticCurveTo(p[i][0], p[i][1], m[0], m[1]); }
+    c.lineTo(p[n-1][0], p[n-1][1]);
+  }
+}
+function blurred(c, px, fn){ if(canFilter && px > 0){ c.save(); c.filter = 'blur(' + px.toFixed(1) + 'px)'; fn(); c.restore(); } else fn(); }
+function star(c, x, y, R, r, n){ n = n || 5; c.beginPath(); for(let i=0;i<n*2;i++){ const a = -Math.PI/2 + i*Math.PI/n, rad = i%2 ? r : R; i ? c.lineTo(x+Math.cos(a)*rad, y+Math.sin(a)*rad) : c.moveTo(x+Math.cos(a)*rad, y+Math.sin(a)*rad); } c.closePath(); }
+function heart(c, x, y, s){ c.beginPath(); c.moveTo(x, y+s*0.9); c.bezierCurveTo(x-s*1.6, y-s*0.2, x-s*0.7, y-s*1.4, x, y-s*0.5); c.bezierCurveTo(x+s*0.7, y-s*1.4, x+s*1.6, y-s*0.2, x, y+s*0.9); c.closePath(); }
+function maskFill(c, fn){
+  tcx.save(); tcx.setTransform(1,0,0,1,0,0); tcx.globalCompositeOperation = 'source-over'; tcx.clearRect(0,0,texW,texH);
+  fn(tcx); tcx.globalCompositeOperation = 'destination-in'; tcx.drawImage(skin, 0, 0); tcx.restore(); c.drawImage(tcv, 0, 0);
+}
+ 
+/* ---------- sellos ---------- */
+const STAMPS = {
+  bigote(c, col){
+    const a = U(61), b = U(291), c0 = mid(U(164), U(0), .45), w = dst(a,b), th = w*0.28, cx = (a[0]+b[0])/2, cy = c0[1];
+    c.fillStyle = col;
+    for(const s of [-1,1]){
+      const tx = cx + s*w*0.72, ty = cy - th*0.25; c.beginPath(); c.moveTo(cx, cy - th*0.45);
+      c.bezierCurveTo(cx+s*w*0.2, cy-th*0.95, cx+s*w*0.55, cy-th*0.7, tx, ty);
+      c.bezierCurveTo(cx+s*w*0.55, cy+th*0.55, cx+s*w*0.2, cy+th*0.75, cx, cy+th*0.5); c.closePath(); c.fill();
+    }
+  },
+  perilla(c, col){
+    const l = U(17), ch = U(152), w = dst(U(61), U(291)), cx = l[0], t = l[1] + w*0.08;
+    c.fillStyle = col; smoothPath(c, [[cx-w*0.28,t],[cx+w*0.28,t],[cx+w*0.22,ch[1]-w*0.05],[cx,ch[1]+w*0.12],[cx-w*0.22,ch[1]-w*0.05]], true); c.fill();
+  },
+  barba(c, col){
+    const jaw = pts(JAW), a = U(61), b = U(291), w = dst(a,b);
+    const inner = [U(345), [b[0]+(b[0]-axis)*0.2, b[1]], U(2), [a[0]+(a[0]-axis)*0.2, a[1]], U(116)];
+    c.save(); c.fillStyle = rgba(col, .88);
+    c.beginPath(); [...jaw, ...inner].forEach((p,i) => i ? c.lineTo(p[0],p[1]) : c.moveTo(p[0],p[1])); c.closePath();
+    pts(LIPS_O).forEach((p,i) => i ? c.lineTo(p[0],p[1]) : c.moveTo(p[0],p[1])); c.closePath();
+    c.fill('evenodd'); c.restore();
+    c.fillStyle = rgba(col, .6);
+    for(let i=0;i<900;i++){ const p = jaw[Math.floor(Math.random()*jaw.length)], q = inner[Math.floor(Math.random()*inner.length)], t = Math.random();
+      c.fillRect(p[0]+(q[0]-p[0])*t + rnd(-4,4), p[1]+(q[1]-p[1])*t + rnd(-4,4), 1.6, 1.6); }
+  },
+  cejas(c, col){
+    const B = [[[70,63,105,66,107],[46,53,52,65,55]], [[300,293,334,296,336],[276,283,282,295,285]]];
+    c.fillStyle = col;
+    for(const [up, lo] of B){
+      const u = pts(up).map(p => [p[0], p[1]-faceW*0.012]), l = pts(lo).reverse();
+      smoothPath(c, [...u, ...l], true); c.fill();
+    }
+  },
+  gafas(c, col, sun){
+    const e1 = mid(U(33),U(133)), e2 = mid(U(263),U(362)), r = dst(U(33),U(133))*0.95;
+    c.lineWidth = Math.max(4, r*0.16); c.lineCap = 'round'; c.strokeStyle = col; c.fillStyle = sun ? rgba('#0a0a12', .85) : 'rgba(0,0,0,0)';
+    for(const e of [e1,e2]){ c.beginPath(); c.ellipse(e[0], e[1], r, r*0.85, 0, 0, 7); if(sun) c.fill(); c.stroke(); }
+    const left = e1[0] < e2[0] ? e1 : e2, right = e1[0] < e2[0] ? e2 : e1;
+    c.beginPath(); c.moveTo(left[0]+r, left[1]-r*0.1); c.quadraticCurveTo((left[0]+right[0])/2, left[1]-r*0.45, right[0]-r, right[1]-r*0.1); c.stroke();
+    for(const [e,t] of [[e1,U(127)],[e2,U(356)]]){ const dir = t[0] < e[0] ? -1 : 1; c.beginPath(); c.moveTo(e[0]+dir*r, e[1]-r*0.1); c.lineTo(t[0], t[1]-r*0.1); c.stroke(); }
+  },
+  gafasSol(c, col){ STAMPS.gafas(c, col, true); },
+  labios(c, col){
+    c.save(); c.fillStyle = rgba(col, .85); c.beginPath();
+    pts(LIPS_O).forEach((p,i) => i ? c.lineTo(p[0],p[1]) : c.moveTo(p[0],p[1])); c.closePath();
+    pts([78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191]).forEach((p,i) => i ? c.lineTo(p[0],p[1]) : c.moveTo(p[0],p[1])); c.closePath();
+    c.fill('evenodd'); c.restore();
+  },
+  rubor(c, col){
+    for(const i of [50,280]){ const p = U(i), r = faceW*0.15, g = c.createRadialGradient(p[0],p[1],0,p[0],p[1],r);
+      g.addColorStop(0, rgba(col,.6)); g.addColorStop(1, rgba(col,0)); c.fillStyle = g; c.beginPath(); c.arc(p[0],p[1],r,0,7); c.fill(); }
+  },
+  sombra(c, col){
+    c.fillStyle = rgba(col, .7);
+    for(const lid of [LIDS_R, LIDS_L]){
+      const p = pts(lid), ew = dst(p[0], p[p.length-1]);
+      const up = p.map((q,i) => [q[0], q[1] - ew*(0.28 + 0.38*Math.sin(Math.PI*i/(p.length-1)))]).reverse();
+      blurred(c, ew*0.1, () => { smoothPath(c, [...p, ...up], true); c.fill(); });
+    }
+  },
+  eyeliner(c, col){
+    c.strokeStyle = col; c.lineCap = 'round'; c.lineJoin = 'round';
+    for(const [lid, o, i0] of [[LIDS_R,33,133],[LIDS_L,263,362]]){
+      const p = pts(lid), ew = dst(U(o), U(i0)); c.lineWidth = Math.max(3, ew*0.09); smoothPath(c, p, false); c.stroke();
+      const O = U(o), I = U(i0); c.beginPath(); c.moveTo(O[0], O[1]); c.lineTo(O[0]+(O[0]-I[0])*0.32, O[1]+(O[1]-I[1])*0.32-ew*0.2); c.stroke();
+    }
+  },
+  pecas(c){
+    c.fillStyle = 'rgba(120,70,40,.62)';
+    for(const p of [U(205), U(425), U(4)]) for(let i=0;i<16;i++){
+      const g = () => Math.random()+Math.random()+Math.random()-1.5;
+      c.beginPath(); c.arc(p[0]+g()*faceW*0.12, p[1]+g()*faceW*0.07, faceW*(0.006+Math.random()*0.007), 0, 7); c.fill();
+    }
+  },
+  cicatriz(c, col){
+    const a = [U(105)[0], U(105)[1]-faceW*0.03], b = [U(50)[0], U(50)[1]+faceW*0.04];
+    c.strokeStyle = col; c.lineCap = 'round'; c.lineWidth = faceW*0.012; c.beginPath(); c.moveTo(a[0],a[1]); c.lineTo(b[0],b[1]); c.stroke();
+    c.lineWidth = faceW*0.006; c.strokeStyle = rgba('#3b1010', .8);
+    const nx = -(b[1]-a[1]), ny = b[0]-a[0], l = Math.hypot(nx,ny);
+    for(let k=1;k<8;k++){ const t = k/8, x = a[0]+(b[0]-a[0])*t, y = a[1]+(b[1]-a[1])*t, s = faceW*0.02/l;
+      c.beginPath(); c.moveTo(x-nx*s, y-ny*s); c.lineTo(x+nx*s, y+ny*s); c.stroke(); }
+  },
+  nariz(c, col){
+    const n = U(1), r = faceW*0.085; c.fillStyle = col; c.beginPath(); c.arc(n[0], n[1], r, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(n[0]-r*0.3, n[1]-r*0.35, r*0.25, r*0.16, -0.5, 0, 7); c.fill();
+  },
+  gato(c, col){
+    const n = U(1), s = faceW*0.045; c.fillStyle = '#f58aa5';
+    c.beginPath(); c.moveTo(n[0]-s, n[1]-s*0.7); c.quadraticCurveTo(n[0], n[1]-s*1.1, n[0]+s, n[1]-s*0.7); c.lineTo(n[0], n[1]+s*0.5); c.closePath(); c.fill();
+    c.strokeStyle = col; c.lineWidth = Math.max(2, faceW*0.009); c.lineCap = 'round';
+    const n2 = U(164); c.beginPath(); c.moveTo(n[0], n[1]+s*0.5); c.lineTo(n[0], n2[1]); c.stroke();
+    for(const ci of [205,425]){
+      const st = U(ci), dir = st[0] > axis ? 1 : -1;
+      for(const k of [-1,0,1]){ c.beginPath(); c.moveTo(st[0]-dir*faceW*0.03, st[1]+k*faceW*0.015);
+        c.quadraticCurveTo(st[0]+dir*faceW*0.2, st[1]+k*faceW*0.06-faceW*0.02, st[0]+dir*faceW*0.38, st[1]+k*faceW*0.1-faceW*0.03); c.stroke(); }
+    }
+  },
+  corazon(c, col){ const p = U(50); c.fillStyle = col; heart(c, p[0], p[1]-faceW*0.02, faceW*0.05); c.fill(); },
+  estrella(c, col){ const p = mid(U(263), U(425), .55); c.fillStyle = col; star(c, p[0]+(p[0]>axis?1:-1)*faceW*0.03, p[1], faceW*0.065, faceW*0.028); c.fill(); },
+  parche(c, col){
+    const e = mid(U(33),U(133)), r = dst(U(33),U(133))*0.95; c.fillStyle = col; c.strokeStyle = col; c.lineWidth = faceW*0.014; c.lineCap = 'round';
+    c.beginPath(); c.ellipse(e[0], e[1], r*1.25, r*1.05, -0.2, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(e[0], e[1]-r*0.6); c.quadraticCurveTo(U(151)[0], U(151)[1]-r*0.2, U(356)[0], U(356)[1]);
+    c.moveTo(e[0]-r*1.1, e[1]); c.lineTo(U(127)[0], U(127)[1]); c.stroke();
+  },
+  guerrero(c, col){
+    const path = [U(127), U(50), mid(U(4), U(168), .3), U(280), U(356)];
+    c.strokeStyle = col; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.lineWidth = faceW*0.11; smoothPath(c, path, false); c.stroke();
+    c.lineWidth = faceW*0.018; for(const d of [0.12, 0.17]){ smoothPath(c, path.map(p => [p[0], p[1]+faceW*d]), false); c.stroke(); }
+  },
+  lagrima(c, col){
+    const e = U(145), s = faceW*0.05, x = e[0], y = e[1]+faceW*0.07, g = c.createLinearGradient(x, y-s, x, y+s*1.6);
+    g.addColorStop(0, rgba(col,.95)); g.addColorStop(1, rgba(col,.55)); c.fillStyle = g;
+    c.beginPath(); c.moveTo(x, y-s*1.3); c.bezierCurveTo(x+s*1.1, y, x+s*0.9, y+s*1.4, x, y+s*1.4); c.bezierCurveTo(x-s*0.9, y+s*1.4, x-s*1.1, y, x, y-s*1.3); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(x-s*0.3, y+s*0.2, s*0.15, s*0.35, 0.3, 0, 7); c.fill();
+  },
+  calavera(c, col){
+    c.fillStyle = col;
+    for(const [a,b] of [[33,133],[263,362]]){ const e = mid(U(a),U(b)), r = dst(U(a),U(b)); blurred(c, r*0.05, () => { c.beginPath(); c.ellipse(e[0], e[1], r*0.95, r*1.1, 0, 0, 7); c.fill(); }); }
+    const n = U(4), s = faceW*0.05; c.beginPath(); c.moveTo(n[0], n[1]-s*1.1); c.quadraticCurveTo(n[0]+s*1.6, n[1]+s*0.9, n[0]+s*0.3, n[1]+s*0.9);
+    c.lineTo(n[0], n[1]+s*0.3); c.lineTo(n[0]-s*0.3, n[1]+s*0.9); c.quadraticCurveTo(n[0]-s*1.6, n[1]+s*0.9, n[0], n[1]-s*1.1); c.fill();
+    const a = U(61), b = U(291), w = dst(a,b), m = mid(U(13),U(14)), hh = (U(17)[1]-U(0)[1])*0.7;
+    c.strokeStyle = col; c.lineWidth = faceW*0.012; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(a[0]-w*0.1, a[1]); c.quadraticCurveTo(m[0], m[1], b[0]+w*0.1, b[1]); c.stroke();
+    for(let k=-4;k<=4;k++){ const x = m[0]+k*w*0.11; c.beginPath(); c.moveTo(x, m[1]-hh); c.lineTo(x, m[1]+hh); c.stroke(); }
+  },
+  fill(c, col){ maskFill(c, t => { t.fillStyle = col; t.fillRect(0,0,texW,texH); }); }
+};
+const STAMP_LIST = [['bigote','Bigote'],['perilla','Perilla'],['barba','Barba'],['cejas','Cejas'],['gafas','Gafas'],['gafasSol','Gafas de sol'],
+  ['labios','Labios'],['rubor','Rubor'],['sombra','Sombra de ojos'],['eyeliner','Eyeliner'],['pecas','Pecas'],['cicatriz','Cicatriz'],
+  ['nariz','Nariz de payaso'],['gato','Nariz y bigotes de gato'],['corazon','Corazón'],['estrella','Estrella'],['parche','Parche pirata'],
+  ['guerrero','Franja guerrero'],['lagrima','Lágrima'],['calavera','Calavera']];
+const PATTERNS = {
+  galaxia(t){
+    const g = t.createLinearGradient(0,0,texW,texH); g.addColorStop(0,'#0b0b2e'); g.addColorStop(.5,'#3a1c71'); g.addColorStop(1,'#0d3b66');
+    t.fillStyle = g; t.fillRect(0,0,texW,texH);
+    for(let i=0;i<7;i++){ const x = rnd(0,texW), y = rnd(0,texH), r = rnd(texW*.15, texW*.4), q = t.createRadialGradient(x,y,0,x,y,r);
+      const col = ['#ff5c9a','#3fe0c5','#7a5cff','#ffb23f'][i%4]; q.addColorStop(0, rgba(col,.4)); q.addColorStop(1, rgba(col,0)); t.fillStyle = q; t.fillRect(0,0,texW,texH); }
+    t.fillStyle = '#fff'; for(let i=0;i<280;i++){ t.globalAlpha = rnd(.4,1); t.beginPath(); t.arc(rnd(0,texW), rnd(0,texH), rnd(.6,2.4), 0, 7); t.fill(); } t.globalAlpha = 1;
+  },
+  camuflaje(t){
+    t.fillStyle = '#4b5320'; t.fillRect(0,0,texW,texH);
+    const cols = ['#6b7a2f','#2f3a16','#8a6d3b','#1f2410'];
+    for(let i=0;i<46;i++){ t.fillStyle = cols[i%4]; t.beginPath(); t.ellipse(rnd(0,texW), rnd(0,texH), rnd(30,110), rnd(20,70), rnd(0,3), 0, 7); t.fill(); }
+  },
+  tigre(t){
+    t.fillStyle = '#f28c1f'; t.fillRect(0,0,texW,texH); t.strokeStyle = '#150b05'; t.lineCap = 'round';
+    for(let i=0;i<20;i++){ const y = (i+.5)*texH/20; t.lineWidth = rnd(10,32); t.beginPath(); t.moveTo(-20, y+rnd(-20,20));
+      t.bezierCurveTo(texW*.3, y+rnd(-60,60), texW*.6, y+rnd(-60,60), texW+20, y+rnd(-30,30)); t.stroke(); }
+  },
+  cebra(t){
+    t.fillStyle = '#f5f5f5'; t.fillRect(0,0,texW,texH); t.strokeStyle = '#111'; t.lineWidth = texW/24;
+    for(let k=0;k<12;k++){ const x = (k+.3)*texW/11; t.beginPath(); for(let y=0;y<=texH;y+=8){ const px = x + Math.sin(y/70+k)*14; y ? t.lineTo(px,y) : t.moveTo(px,y); } t.stroke(); }
+  },
+  lunares(t){
+    t.fillStyle = color; for(let y=20, r=0; y<texH; y+=62, r++) for(let x=(r%2)*35+20; x<texW; x+=70){ t.beginPath(); t.arc(x,y,17,0,7); t.fill(); }
+  },
+  purpurina(t){
+    const cols = ['#ffffff','#ffe066','#ff9ecd','#9be7ff','#c6a3ff'];
+    for(let i=0;i<1100;i++){ t.globalAlpha = rnd(.5,1); t.fillStyle = cols[i%5]; t.beginPath(); t.arc(rnd(0,texW), rnd(0,texH), rnd(.8,2.8), 0, 7); t.fill(); }
+    t.globalAlpha = 1; for(let i=0;i<40;i++){ t.fillStyle = '#fff'; star(t, rnd(0,texW), rnd(0,texH), rnd(6,12), 2, 4); t.fill(); }
+  },
+  arcoiris(t){
+    const g = t.createLinearGradient(0,0,0,texH); ['#ff3b3b','#ff9a3d','#ffe03d','#3fe05a','#3fb8ff','#5a5cff','#b15cff'].forEach((c,i,a) => g.addColorStop(i/(a.length-1), c));
+    t.fillStyle = g; t.fillRect(0,0,texW,texH);
+  },
+  cuadros(t){
+    t.fillStyle = '#fff'; t.fillRect(0,0,texW,texH); t.fillStyle = color;
+    for(let y=0;y<texH;y+=60) for(let x=0;x<texW;x+=60) if(((x+y)/60)%2 === 0) t.fillRect(x,y,60,60);
+  }
+};
+const TEX_LIST = [['galaxia','Galaxia'],['camuflaje','Camuflaje'],['tigre','Tigre'],['cebra','Cebra'],['lunares','Lunares'],['purpurina','Purpurina'],['arcoiris','Arcoíris'],['cuadros','Cuadros']];
+const LOOKS = {
+  'Payaso':[['fill','#ffffff',{o:.92}],['sombra','#2b6cff',{o:.85}],['rubor','#ff4d6d'],['labios','#ff1744'],['nariz','#ff1f1f'],['cejas','#111111']],
+  'Gato':[['rubor','#ff9cb5',{o:.7}],['gato','#1a1a1a']],
+  'Zombi':[['fill','#8dbb6a',{o:.6,b:'multiply'}],['sombra','#2a1c33',{o:.85}],['cicatriz','#a33a3a'],['labios','#3b2a3a',{o:.7}]],
+  'Guerrero':[['guerrero','#e63946'],['cejas','#111111']],
+  'Maquillaje':[['sombra','#a259ff',{o:.7}],['eyeliner','#111111'],['rubor','#ff7aa2',{o:.7}],['labios','#c1121f',{o:.85}],['pecas','#7a4a2a']],
+  'Pirata':[['barba','#1b1b1b',{o:.9}],['bigote','#1b1b1b'],['parche','#111111'],['cicatriz','#b5483a']],
+  'Calavera':[['fill','#f4f4f0',{o:.95}],['calavera','#050505']],
+  'Galaxia':[['tex:galaxia','',{}],['tex:purpurina','',{}]],
+  'Tigre':[['tex:tigre','',{o:.9}],['gato','#1a1a1a']]
+};
+function newStampLayer(name, fn, o){
+  if(!scanned){ say('Primero escanea una cara.', ''); return null; }
+  const L = makeLayer('paint', name); if(o && o.o != null) L.opacity = o.o; if(o && o.b) L.blend = o.b;
+  fn(L.ctx); insertLayer(L); dirty = true; mark('decor'); return L;
+}
+function applyStep(kind, col, o){
+  if(kind.startsWith('tex:')){ const k = kind.slice(4); return newStampLayer('Textura ' + k, c => maskFill(c, PATTERNS[k]), o); }
+  const nm = (STAMP_LIST.find(s => s[0] === kind) || [kind, kind === 'fill' ? 'Color de cara' : kind])[1];
+  return newStampLayer(nm, c => STAMPS[kind](c, col), o);
+}
+
+/* ---------- pintar ---------- */
+const PAINT_TOOLS = ['pincel','spray','goma','purpurina','arcoiris'];
+let painting = false, st = null, mv = null, cursor = null, hue = 0;
+const TOOL_HELP = {
+  pincel:'Pincel: arrastra sobre la cara desplegada y pinta. Cambia el color, el tamaño y la transparencia aquí abajo.',
+  spray:'Spray: arrastra para pulverizar puntitos de color.',
+  goma:'Goma: arrastra para borrar lo que hayas pintado en la capa elegida.',
+  cuentagotas:'Cuentagotas: haz clic en la cara o en tu dibujo para coger ese color.',
+  rellenar:'Rellenar cara: un clic y toda la cara se cubre del color elegido. Baja la transparencia para teñir suave.',
+  degradado:'Degradado: un clic cubre la cara con un degradado del color 1 (arriba) al color 2 (abajo).',
+  purpurina:'Purpurina: arrastra y deja un rastro de brillos de colores.',
+  arcoiris:'Arcoíris: arrastra y el color cambia solo mientras pintas.',
+  linea:'Línea: arrastra de un punto a otro.',
+  rect:'Rectángulo: arrastra para dibujarlo (activa «Formas rellenas» si lo quieres macizo).',
+  elipse:'Elipse: arrastra para dibujarla.',
+  texto:'Texto: haz clic donde quieras escribir lo que pone en el cuadro de texto (también vale un emoji).',
+  mover:'Mover imagen: arrastra la imagen para moverla, la esquina para el tamaño y el círculo de arriba para girarla.'
+};
+function setTool(t){
+  tool = t;
+  $$('#tools button').forEach(b => { const on = b.dataset.tool === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const h = $('#toolHelp'); if(h) h.textContent = TOOL_HELP[t] || '';
+  drawUI();
+}
+function pos(e){ const r = paintBox.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*texW, (e.clientY-r.top)/r.height*texH]; }
+function dab(x,y){
+  const r = size/2, c = kctx, col = tool === 'goma' ? '#000000' : color;
+  if(tool === 'arcoiris'){ hue = (hue + 3) % 360; c.fillStyle = `hsl(${hue},95%,58%)`; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); return; }
+  if(tool === 'purpurina'){
+    const cols = ['#ffffff','#ffe066','#ff9ecd','#9be7ff','#c6a3ff', color], n = Math.max(5, Math.round(size*0.5));
+    for(let i=0;i<n;i++){ const a = Math.random()*6.283, d = Math.sqrt(Math.random())*r*1.2; c.fillStyle = cols[Math.floor(Math.random()*cols.length)];
+      c.beginPath(); c.arc(x+Math.cos(a)*d, y+Math.sin(a)*d, rnd(.8,2.8), 0, 7); c.fill(); }
+    return;
+  }
+  if(tool === 'spray'){ c.fillStyle = col; const n = Math.max(6, Math.round(size*0.7));
+    for(let i=0;i<n;i++){ const a = Math.random()*6.283, d = Math.sqrt(Math.random())*r*1.3; c.fillRect(x+Math.cos(a)*d, y+Math.sin(a)*d, 1.8, 1.8); } return; }
+  if(hard >= 0.99){ c.fillStyle = col; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); return; }
+  const g = c.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0, rgba(col,1)); g.addColorStop(Math.max(0.01, hard), rgba(col,1)); g.addColorStop(1, rgba(col,0));
+  c.fillStyle = g; c.beginPath(); c.arc(x,y,r,0,7); c.fill();
+}
+function dabSym(x,y){ dab(x,y); if(sym) dab(2*axis-x, y); }
+function drawShape(x,y){
+  kctx.clearRect(0,0,texW,texH);
+  const list = [[st.sx, st.sy, x, y]]; if(sym) list.push([2*axis-st.sx, st.sy, 2*axis-x, y]);
+  kctx.strokeStyle = color; kctx.fillStyle = color; kctx.lineWidth = tool === 'linea' ? size : Math.max(2, size/3); kctx.lineCap = 'round'; kctx.lineJoin = 'round';
+  for(const [a,b,c2,d] of list){
+    kctx.beginPath();
+    if(tool === 'linea'){ kctx.moveTo(a,b); kctx.lineTo(c2,d); kctx.stroke(); }
+    else if(tool === 'rect'){ kctx.rect(a,b,c2-a,d-b); fillShape ? kctx.fill() : kctx.stroke(); }
+    else{ kctx.ellipse((a+c2)/2, (b+d)/2, Math.abs(c2-a)/2, Math.abs(d-b)/2, 0, 0, 7); fillShape ? kctx.fill() : kctx.stroke(); }
+  }
+}
+function stampText(x,y){
+  kctx.fillStyle = color; kctx.textAlign = 'center'; kctx.textBaseline = 'middle'; kctx.font = `${Math.round(size*2)}px ${$('#font').value}`;
+  kctx.fillText($('#txt').value, x, y); if(sym) kctx.fillText($('#txt').value, 2*axis-x, y);
+}
+function ensurePaintLayer(){
+  if(!active){ const L = makeLayer('paint', 'Capa ' + (layerSeq+1)); insertLayer(L); }
+  else if(active.type === 'image'){
+    if(tool === 'goma') active.type = 'paint';
+    else { const L = makeLayer('paint', 'Capa ' + (layerSeq+1)); insertLayer(L); }
+  }
+  return active;
+}
+function applyStroke(){
+  const c = st.L.ctx; c.save(); c.setTransform(1,0,0,1,0,0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  c.clearRect(0,0,texW,texH); c.drawImage(bcv, 0, 0);
+  c.globalAlpha = opac; c.globalCompositeOperation = tool === 'goma' ? 'destination-out' : 'source-over'; c.drawImage(kcv, 0, 0); c.restore(); dirty = true;
+}
+function beginStroke(x,y){
+  const L = ensurePaintLayer();
+  st = {L, sx:x, sy:y, lx:x, ly:y, before:L.ctx.getImageData(0,0,texW,texH)};
+  bctx.clearRect(0,0,texW,texH); bctx.drawImage(L.cv, 0, 0); kctx.clearRect(0,0,texW,texH); painting = true;
+  if(PAINT_TOOLS.includes(tool)) dabSym(x,y);
+  else if(tool === 'rellenar') STAMPS.fill(kctx, color);
+  else if(tool === 'degradado') maskFill(kctx, t => { const g = t.createLinearGradient(0, box.y0, 0, box.y1); g.addColorStop(0, color); g.addColorStop(1, $('#color2').value); t.fillStyle = g; t.fillRect(0,0,texW,texH); });
+  else if(tool === 'texto') stampText(x,y);
+  applyStroke();
+  if(tool === 'rellenar' || tool === 'texto' || tool === 'degradado') endStroke();
+}
+function endStroke(){
+  if(!st) return; painting = false;
+  const e = {L:st.L, data:st.before, toggle(){ const cu = this.L.ctx.getImageData(0,0,texW,texH); this.L.ctx.putImageData(this.data,0,0); this.data = cu; }};
+  pushUndo(e); st = null; mark('decor'); refreshLayers();
+}
+function pickColor(x,y){
+  c3x.clearRect(0,0,texW,texH); c3x.drawImage(skin,0,0); c3x.drawImage(pcv,0,0);
+  const d = c3x.getImageData(Math.round(x), Math.round(y), 1, 1).data;
+  if(d[3] < 10) return;
+  const h = '#' + [d[0],d[1],d[2]].map(v => v.toString(16).padStart(2,'0')).join('');
+  color = h; $('#color').value = h; say('Color cogido: ' + h, 'ok');
+}
+function startMove(x,y){
+  const L = active; if(!L || L.type !== 'image') return;
+  const g = imgGeom(L);
+  if(dst([x,y], g.hr) < 28) mv = {mode:'rot'};
+  else if(dst([x,y], g.hs) < 28) mv = {mode:'scale', d0:dst([x,y],[g.t.cx,g.t.cy]), s0:g.t.s};
+  else{
+    const dx = x-g.t.cx, dy = y-g.t.cy, lx = dx*g.co+dy*g.si, ly = -dx*g.si+dy*g.co;
+    if(Math.abs(lx) <= g.w/2 && Math.abs(ly) <= g.h/2) mv = {mode:'move', ox:x-g.t.cx, oy:y-g.t.cy}; else return;
+  }
+  tfSnap = {...L.tf};
+}
+function moveMv(x,y){
+  const L = active, t = L.tf;
+  if(mv.mode === 'move'){ t.cx = x-mv.ox; t.cy = y-mv.oy; }
+  else if(mv.mode === 'scale'){ t.s = Math.max(0.01, mv.s0*dst([x,y],[t.cx,t.cy])/mv.d0); }
+  else t.rot = Math.atan2(y-t.cy, x-t.cx) + Math.PI/2;
+  renderImageLayer(L); drawUI();
+}
+paintBox.addEventListener('pointerdown', e => {
+  if(!scanned) return; e.preventDefault();
+  const [x,y] = pos(e);
+  if(tool === 'cuentagotas'){ pickColor(x,y); return; }
+  paintBox.setPointerCapture(e.pointerId);
+  if(tool === 'mover'){ startMove(x,y); return; }
+  beginStroke(x,y);
+});
+function strokeTo(x,y){
+  if(!painting || !st) return;
+  if(PAINT_TOOLS.includes(tool)){
+    const d = Math.hypot(x-st.lx, y-st.ly), step = Math.max(1, size*(tool === 'spray' || tool === 'purpurina' ? 0.2 : 0.1)), n = Math.max(1, Math.floor(d/step));
+    for(let i=1;i<=n;i++) dabSym(st.lx+(x-st.lx)*i/n, st.ly+(y-st.ly)*i/n);
+    st.lx = x; st.ly = y;
+  }else if(['linea','rect','elipse'].includes(tool)) drawShape(x,y);
+  applyStroke();
+}
+paintBox.addEventListener('pointermove', e => {
+  if(!scanned) return; const [x,y] = pos(e); cursor = [x,y];
+  if(mv){ moveMv(x,y); return; }
+  strokeTo(x,y); drawUI();
+});
+const endPtr = () => { if(mv){ mv = null; commitTf(); } else if(painting) endStroke(); };
+paintBox.addEventListener('pointerup', endPtr); paintBox.addEventListener('pointercancel', endPtr);
+paintBox.addEventListener('pointerleave', () => { cursor = null; drawUI(); });
+paintBox.addEventListener('wheel', e => {
+  if(e.ctrlKey){ e.preventDefault(); setZoom(zoom*(e.deltaY < 0 ? 1.15 : 1/1.15)); return; }
+  if(tool !== 'mover' || !active || active.type !== 'image') return; e.preventDefault();
+  setTf(t => { if(e.shiftKey) t.rot += Math.sign(e.deltaY)*0.05; else t.s *= e.deltaY < 0 ? 1.06 : 1/1.06; });
+  clearTimeout(paintBox._w); paintBox._w = setTimeout(commitTf, 250);
+}, {passive:false});
+
+/* ---------- pintar con el teclado ---------- */
+let kb = null;
+function kbReady(){ if(!scanned) return false; if(!kb) kb = {x:texW/2, y:texH/2}; return true; }
+paintBox.addEventListener('focus', () => { if(kbReady()){ cursor = [kb.x, kb.y]; drawUI(); } });
+paintBox.addEventListener('blur', () => { if(painting && !mv) endStroke(); cursor = null; drawUI(); });
+paintBox.addEventListener('keydown', e => {
+  if(!kbReady()) return;
+  const step = e.shiftKey ? 40 : 10, k = e.key;
+  const dirs = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]};
+  if(tool === 'mover'){
+    if(!active || active.type !== 'image') return;
+    let used = true;
+    if(dirs[k]) setTf(t => { t.cx += dirs[k][0]*step; t.cy += dirs[k][1]*step; });
+    else if(k === '+' || k === '=') setTf(t => { t.s *= 1.06; });
+    else if(k === '-') setTf(t => { t.s /= 1.06; });
+    else if(k === '<') setTf(t => { t.rot -= 0.05; });
+    else if(k === '>') setTf(t => { t.rot += 0.05; });
+    else used = false;
+    if(used){ e.preventDefault(); clearTimeout(paintBox._k); paintBox._k = setTimeout(commitTf, 400); }
+    return;
+  }
+  if(dirs[k]){
+    e.preventDefault(); kb.x = clamp(kb.x + dirs[k][0]*step, 0, texW); kb.y = clamp(kb.y + dirs[k][1]*step, 0, texH);
+    cursor = [kb.x, kb.y]; strokeTo(kb.x, kb.y); drawUI();
+  }else if(k === ' '){
+    e.preventDefault(); if(e.repeat) return;
+    if(tool === 'cuentagotas'){ pickColor(kb.x, kb.y); return; }
+    if(!painting){ beginStroke(kb.x, kb.y); if(painting) say('Pincel bajado: mueve con las flechas. Espacio para levantarlo.', 'ok'); }
+    else { endStroke(); say('Pincel levantado.', 'ok'); }
+  }else if(k === 'Enter'){
+    e.preventDefault(); if(painting || e.repeat) return;
+    if(tool === 'cuentagotas'){ pickColor(kb.x, kb.y); return; }
+    beginStroke(kb.x, kb.y); endStroke();
+  }
+});
+
+/* ---------- capa de interfaz del mapa ---------- */
+function drawWire(){
+  wctx.clearRect(0,0,texW,texH); if(!showWire || !uvPx) return;
+  wctx.strokeStyle = 'rgba(63,224,197,.55)'; wctx.lineWidth = 1; wctx.beginPath();
+  edges.forEach(([a,b]) => { wctx.moveTo(uvPx[a*2], uvPx[a*2+1]); wctx.lineTo(uvPx[b*2], uvPx[b*2+1]); }); wctx.stroke();
+}
+function drawUI(){
+  if(!texW) return; uctx.clearRect(0,0,texW,texH); if(!scanned) return;
+  if(sym){ uctx.save(); uctx.setLineDash([10,8]); uctx.strokeStyle = 'rgba(255,255,255,.4)'; uctx.lineWidth = 2; uctx.beginPath(); uctx.moveTo(axis,0); uctx.lineTo(axis,texH); uctx.stroke(); uctx.restore(); }
+  if(cursor && PAINT_TOOLS.includes(tool)){
+    const list = [cursor]; if(sym) list.push([2*axis-cursor[0], cursor[1]]);
+    uctx.lineWidth = 2; list.forEach(p => { uctx.strokeStyle = 'rgba(0,0,0,.6)'; uctx.beginPath(); uctx.arc(p[0],p[1],size/2+1,0,7); uctx.stroke();
+      uctx.strokeStyle = '#fff'; uctx.beginPath(); uctx.arc(p[0],p[1],size/2,0,7); uctx.stroke(); });
+  }
+  if(cursor && document.activeElement === paintBox && !PAINT_TOOLS.includes(tool) && tool !== 'mover'){
+    uctx.save(); uctx.strokeStyle = '#3fe0c5'; uctx.lineWidth = 3; uctx.beginPath();
+    uctx.moveTo(cursor[0]-16,cursor[1]); uctx.lineTo(cursor[0]+16,cursor[1]); uctx.moveTo(cursor[0],cursor[1]-16); uctx.lineTo(cursor[0],cursor[1]+16); uctx.stroke(); uctx.restore();
+  }
+  if(tool === 'mover' && active && active.type === 'image'){
+    const g = imgGeom(active); uctx.save(); uctx.strokeStyle = '#3fe0c5'; uctx.lineWidth = 3; uctx.setLineDash([12,8]);
+    uctx.beginPath(); g.corners.forEach((p,i) => i ? uctx.lineTo(p[0],p[1]) : uctx.moveTo(p[0],p[1])); uctx.closePath(); uctx.stroke(); uctx.setLineDash([]);
+    const top = g.W(0, -g.h/2); uctx.beginPath(); uctx.moveTo(top[0],top[1]); uctx.lineTo(g.hr[0], g.hr[1]); uctx.stroke();
+    uctx.fillStyle = '#3fe0c5'; [g.hs, g.hr].forEach(p => { uctx.beginPath(); uctx.arc(p[0],p[1],14,0,7); uctx.fill(); });
+    uctx.fillStyle = '#04231e'; uctx.beginPath(); uctx.arc(g.hr[0], g.hr[1], 5, 0, 7); uctx.fill(); uctx.fillRect(g.hs[0]-5, g.hs[1]-5, 10, 10); uctx.restore();
+  }
+}
+
+/* ---------- vista 3D ---------- */
+let yaw = 0, pitch = 0, dragging = false, auto3d = true, show3dSkin = true, dragX = 0, dragY = 0;
+function render3D(ms){
+  if(!view || !cur) return;
+  if(compDirty){
+    c3x.clearRect(0,0,texW,texH); if(show3dSkin) c3x.drawImage(skin,0,0); c3x.drawImage(pcv,0,0);
+    view.upload('tex', c3, true); compDirty = false;
+  }
+  const t = ms/1000, yw = auto3d ? Math.sin(t*0.9)*0.55 : yaw, pt = auto3d ? Math.sin(t*0.6)*0.12 : pitch;
+  const cy = Math.cos(yw), sy = Math.sin(yw), cp = Math.cos(pt), sp = Math.sin(pt), s = cur.scan3D.s, src = cur.scan3D.pos, p = new Float32Array(468*3);
+  for(let i=0;i<468;i++){
+    const X = src[i*3], Y = src[i*3+1], Z = src[i*3+2];
+    const x1 = X*cy + Z*sy, z1 = -X*sy + Z*cy, y2 = Y*cp - z1*sp, z2 = Y*sp + z1*cp;
+    p[i*3] = x1/s; p[i*3+1] = y2/s; p[i*3+2] = -z2/(s*2);
+  }
+  view.clear(null); view.draw(p, 'm', 'tex', {mode:0, g:1, useW:0});
+}
+view3d.addEventListener('pointerdown', e => { dragging = true; auto3d = false; $('#chkAuto3d').checked = false; dragX = e.clientX; dragY = e.clientY; view3d.setPointerCapture(e.pointerId); view3d.style.cursor = 'grabbing'; });
+view3d.addEventListener('pointermove', e => { if(!dragging) return; yaw += (e.clientX-dragX)*0.01; pitch = clamp(pitch + (e.clientY-dragY)*0.01, -1.2, 1.2); dragX = e.clientX; dragY = e.clientY; });
+view3d.addEventListener('pointerup', () => { dragging = false; view3d.style.cursor = 'grab'; });
+
+/* ---------- caras guardadas y cambio de cara ---------- */
+function setDonor(f){
+  donor = f;
+  if(live){ live.mesh('donor', f.uvN, featherW); live.upload('donor', f.skin, true); }
+  $('#swapMode').value = 'donor'; swapMode = 'donor'; refreshFaces(); updateSteps();
+  say('Cambio de cara activo: «' + f.name + '». Ponte frente a la cámara con otra persona.', 'ok');
+}
+function applyFeather(){
+  featherW = featherWeights();
+  if(live){ live.setW('cross', featherW); if(donor) live.setW('donor', featherW); }
+}
+function refreshFaces(){
+  const list = $('#faceList'); list.innerHTML = '';
+  faces.forEach(f => {
+    const d = document.createElement('div'); d.className = 'fcard' + (f === cur ? ' act' : '') + (f === donor && swapMode === 'donor' ? ' don' : '');
+    const cv = mk(); cv.width = f.thumb.width; cv.height = f.thumb.height; cv.getContext('2d').drawImage(f.thumb, 0, 0);
+    cv.style.height = '120px'; cv.style.objectFit = 'contain';
+    const nm = document.createElement('input'); nm.type = 'text'; nm.setAttribute('aria-label', 'Nombre de la cara'); nm.value = f.name; nm.oninput = () => { f.name = nm.value; };
+    const bar = document.createElement('div'); bar.className = 'bt';
+    const b1 = document.createElement('button'); b1.className = 'sm mint'; b1.textContent = 'Poner en vivo'; b1.onclick = () => setDonor(f);
+    const b2 = document.createElement('button'); b2.className = 'sm'; b2.textContent = 'Pintar aquí'; b2.onclick = () => setActiveFace(f);
+    const b3 = document.createElement('button'); b3.className = 'sm danger'; b3.textContent = 'Borrar';
+    b3.onclick = () => {
+      if(f === cur && faces.length > 1){ setActiveFace(faces.find(x => x !== f)); }
+      faces.splice(faces.indexOf(f), 1);
+      if(f === donor){ donor = null; if(swapMode === 'donor'){ swapMode = 'off'; $('#swapMode').value = 'off'; } }
+      if(f === cur){ cur = null; scanned = false; }
+      refreshFaces(); updateSteps();
+    };
+    bar.append(b1, b2, b3);
+    const tags = document.createElement('div'); if(f === cur) tags.innerHTML += '<span class="badge">mapa de pintura</span> '; if(f === donor && swapMode === 'donor') tags.innerHTML += '<span class="badge">en vivo</span>';
+    d.append(cv, nm, tags, bar); list.appendChild(d);
+  });
+  $('#faceNote').textContent = faces.length ? 'Tienes ' + faces.length + ' cara(s) guardada(s). “Poner en vivo” la pone en la persona que esté delante de la cámara.' : 'Todavía no hay caras guardadas.';
+}
+
+/* ---------- foto, vídeo, guardar ---------- */
+function drawFrame(c){
+  c.save();
+  if(mirror){ c.translate(vw, 0); c.scale(-1, 1); }
+  if(hideCam){ c.fillStyle = '#000'; c.fillRect(0,0,vw,vh); }
+  else { if(canFilter && camFilter !== 'none') c.filter = camFilter; c.drawImage(video, 0, 0, vw, vh); c.filter = 'none'; }
+  c.drawImage(glLiveCv, 0, 0, vw, vh); if(liveMesh) c.drawImage(liveUi, 0, 0, vw, vh); c.restore();
+}
+function download(url, name){ const a = document.createElement('a'); a.download = name; a.href = url; document.body.appendChild(a); a.click(); a.remove(); }
+function takePhoto(){
+  const c = mk(); c.width = vw; c.height = vh; drawFrame(c.getContext('2d'));
+  c.toBlob(b => { download(URL.createObjectURL(b), 'pintacaras-foto.png'); }, 'image/png'); flash(); mark('share');
+}
+function toggleRec(){
+  const b = $('#btnRec');
+  if(rec){ rec.stop(); return; }
+  if(typeof MediaRecorder === 'undefined'){ say('Tu navegador no puede grabar vídeo.', 'bad'); return; }
+  recCv = mk(); recCv.width = vw; recCv.height = vh; recCtx = recCv.getContext('2d');
+  const mime = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(m => MediaRecorder.isTypeSupported(m));
+  recChunks = []; rec = new MediaRecorder(recCv.captureStream(30), mime ? {mimeType:mime} : undefined);
+  rec.ondataavailable = e => { if(e.data.size) recChunks.push(e.data); };
+  rec.onstop = () => {
+    const blob = new Blob(recChunks, {type:rec.mimeType || 'video/webm'});
+    download(URL.createObjectURL(blob), 'pintacaras.' + (blob.type.includes('mp4') ? 'mp4' : 'webm'));
+    rec = null; recCtx = null; b.textContent = 'Grabar vídeo'; b.classList.remove('on'); say('Vídeo guardado.', 'ok'); mark('share');
+  };
+  rec.start(); b.textContent = 'Parar y guardar'; b.classList.add('on'); say('Grabando…', 'ok');
+}
+
+/* ---------- interfaz ---------- */
+const bindRange = (id, fn) => { const el = $('#'+id), o = $('#'+id+'_o'); el.addEventListener('input', () => { if(o) o.textContent = el.value; fn(+el.value); }); };
+/* pestañas: se configuran más abajo */
+$$('#tools button').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+$('#color').oninput = e => color = e.target.value;
+['#ff2d6f','#ff9a3d','#ffd400','#3fe05a','#3fe0c5','#3b82ff','#a259ff','#ffffff','#8a8a8a','#111111','#8a4b2a','#f2c6a0'].forEach(c => {
+  const s = document.createElement('button'); s.className = 'sw'; s.style.background = c; s.setAttribute('aria-label', c);
+  s.onclick = () => { color = c; $('#color').value = c; }; $('#swatches').appendChild(s);
+});
+['😎','❤️','⭐','🔥','🌈','💋','🦋','🌸','👑','☠️','⚡','🐱','🎃','👽'].forEach(e => {
+  const b = document.createElement('button'); b.textContent = e; b.className = 'sm'; b.onclick = () => { $('#txt').value = e; setTool('texto'); }; $('#emojis').appendChild(b);
+});
+bindRange('size', v => { size = v; drawUI(); });
+bindRange('opac', v => opac = v/100);
+bindRange('hard', v => hard = v/100);
+$('#sym').onchange = e => { sym = e.target.checked; drawUI(); };
+$('#fillShape').onchange = e => fillShape = e.target.checked;
+
+const STAMP_ICON = {bigote:'🥸', perilla:'🧔', barba:'🧔‍♂️', cejas:'🤨', gafas:'👓', gafasSol:'🕶️', labios:'💋', rubor:'😊', sombra:'🎨', eyeliner:'✒️', pecas:'🌟', cicatriz:'🩹', nariz:'🔴', gato:'😺', corazon:'❤️', estrella:'⭐', parche:'🏴‍☠️', guerrero:'⚔️', lagrima:'💧', calavera:'☠️'};
+const TEX_ICON = {galaxia:'🌌', camuflaje:'🪖', tigre:'🐯', cebra:'🦓', lunares:'⚫', purpurina:'✨', arcoiris:'🌈', cuadros:'🏁'};
+const LOOK_ICON = {Payaso:'🤡', Gato:'🐱', Zombi:'🧟', Guerrero:'🛡️', Maquillaje:'💄', Pirata:'🏴‍☠️', Calavera:'💀', Galaxia:'🌌', Tigre:'🐯'};
+STAMP_LIST.forEach(([k,n]) => { const b = document.createElement('button'); b.innerHTML = '<span aria-hidden="true">' + STAMP_ICON[k] + '</span> ' + n; b.onclick = () => applyStep(k, color); $('#stampGrid').appendChild(b); });
+TEX_LIST.forEach(([k,n]) => { const b = document.createElement('button'); b.innerHTML = '<span aria-hidden="true">' + TEX_ICON[k] + '</span> ' + n; b.onclick = () => applyStep('tex:'+k, '', {}); $('#texGrid').appendChild(b); });
+function putLook(n){
+  if(!scanned){ say('Primero escanea una cara (botón «Escanear cara»).', ''); return; }
+  LOOKS[n].forEach(([k,c,o]) => applyStep(k, c, o));
+  say('Look «' + n + '» puesto. Puedes seguir pintando encima o deshacerlo.', 'ok');
+}
+['#lookGrid', '#quickLooks'].forEach(sel => Object.keys(LOOKS).forEach(n => {
+  const b = document.createElement('button'); b.className = 'mint'; b.innerHTML = '<span aria-hidden="true">' + LOOK_ICON[n] + '</span> ' + n; b.onclick = () => putLook(n); $(sel).appendChild(b);
+}));
+{
+  const r = document.createElement('button'); r.innerHTML = '<span aria-hidden="true">🎲</span> Sorpréndeme';
+  r.onclick = () => { const ks = Object.keys(LOOKS); putLook(ks[Math.floor(Math.random()*ks.length)]); }; $('#quickLooks').appendChild(r);
+  const c = document.createElement('button'); c.className = 'danger'; c.innerHTML = '<span aria-hidden="true">🧹</span> Quitar todo'; c.onclick = () => $('#lyAll').click(); $('#quickLooks').appendChild(c);
+}
+Object.entries(ANCHORS).forEach(([k,[n]]) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => placeAnchor(k); $('#anchors').appendChild(b); });
+
+$('#file').onchange = e => { loadImageFile(e.target.files[0]); e.target.value = ''; };
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if(f) loadImageFile(f); });
+window.addEventListener('paste', e => { const it = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.type.startsWith('image/')); if(it) loadImageFile(it.getAsFile()); });
+bindRange('imSize', v => setTf(t => { t.s = (active.baseS || 1)*v/100; })); $('#imSize').onchange = commitTf;
+bindRange('imRot', v => setTf(t => { t.rot = v*Math.PI/180; })); $('#imRot').onchange = commitTf;
+$('#btnFlip').onclick = () => { setTf(t => { t.flip = !t.flip; }); commitTf(); };
+const fltChange = () => { if(active && active.type === 'image'){ renderImageLayer(active); } };
+bindRange('imBright', v => { if(active){ active.flt.b = v; fltChange(); } });
+bindRange('imContrast', v => { if(active){ active.flt.c = v; fltChange(); } });
+bindRange('imSat', v => { if(active){ active.flt.s = v; fltChange(); } });
+const keyChange = () => { if(active && active.type === 'image'){ applyKey(active); renderImageLayer(active); } };
+$('#keyOn').onchange = e => { if(active){ active.key.on = e.target.checked; keyChange(); } };
+$('#keyColor').oninput = e => { if(active){ active.key.color = e.target.value; keyChange(); } };
+bindRange('keyTol', v => { if(active){ active.key.tol = v; keyChange(); } });
+$('#btnKeyCorner').onclick = () => {
+  if(!active || active.type !== 'image') return;
+  const c = mk(); c.width = c.height = 1; c.getContext('2d').drawImage(active.img, 0, 0, 1, 1, 0, 0, 1, 1);
+  const d = c.getContext('2d').getImageData(0,0,1,1).data; const h = '#' + [d[0],d[1],d[2]].map(v => v.toString(16).padStart(2,'0')).join('');
+  active.key.color = h; active.key.on = true; $('#keyColor').value = h; $('#keyOn').checked = true; keyChange();
+};
+
+$('#lyNew').onclick = () => { if(scanned) insertLayer(makeLayer('paint', 'Capa ' + (layerSeq+1))); };
+$('#lyDup').onclick = () => {
+  if(!active) return; const o = active, L = makeLayer(o.type, o.name + ' copia');
+  Object.assign(L, {visible:o.visible, opacity:o.opacity, blend:o.blend, anim:o.anim, img:o.img, natW:o.natW, natH:o.natH, baseS:o.baseS, flt:{...o.flt}, key:{...o.key}, proc:o.proc, tf:o.tf ? {...o.tf} : null});
+  L.ctx.drawImage(o.cv, 0, 0); insertLayer(L);
+};
+$('#lyUp').onclick = () => moveLayer(1); $('#lyDown').onclick = () => moveLayer(-1);
+$('#lyDel').onclick = () => { if(active) deleteLayer(active); };
+$('#lyClear').onclick = () => {
+  if(!active) return; const L = active, before = L.ctx.getImageData(0,0,texW,texH);
+  L.ctx.clearRect(0,0,texW,texH); if(L.type === 'image'){ L.img = null; L.type = 'paint'; }
+  pushUndo({L, data:before, toggle(){ const cu = this.L.ctx.getImageData(0,0,texW,texH); this.L.ctx.putImageData(this.data,0,0); this.data = cu; }}); dirty = true; refreshLayers();
+};
+$('#lyBake').onclick = () => {
+  const L = active; if(!L || L.type !== 'image') return; L.type = 'paint';
+  pushUndo({L, toggle(){ this.L.type = this.L.type === 'image' ? 'paint' : 'image'; }}); refreshLayers();
+};
+$('#lyAll').onclick = () => { if(layers.length && confirm('¿Borrar todas las capas?')){ [...layers].forEach(L => deleteLayer(L)); } };
+$('#lyName').oninput = e => { if(active){ active.name = e.target.value; const r = $('.lrow.act .nm'); if(r) r.textContent = (active.type === 'image' ? '[img] ' : '') + active.name; } };
+bindRange('lyOpac', v => { if(active){ active.opacity = v/100; dirty = true; } });
+$('#lyBlend').onchange = e => { if(active){ active.blend = e.target.value; dirty = true; } };
+$('#lyAnim').onchange = e => { if(active){ active.anim = e.target.value; dirty = true; } };
+
+$('#btnScan').onclick = startScan; $('#btnScan2').onclick = startScan;
+$('#photoFile').onchange = e => { if(e.target.files[0]) faceFromPhoto(e.target.files[0]); e.target.value = ''; };
+$('#swapMode').onchange = e => {
+  swapMode = e.target.value;
+  if(swapMode === 'donor'){ if(!donor){ const f = faces[0]; if(f) setDonor(f); else { swapMode = 'off'; e.target.value = 'off'; say('Primero escanea una cara para poder ponerla.', ''); } } else setDonor(donor); }
+  else if(swapMode === 'cross'){ if(maxFaces < 2) toggleTwo(true); say('Pon a dos personas frente a la cámara.', ''); }
+  refreshFaces(); updateSteps();
+};
+bindRange('swapGrade', v => swapGrade = v/100); bindRange('swapOpac', v => swapOpac = v/100);
+bindRange('swapFeather', v => { feather = v; applyFeather(); });
+$('#keepHoles').onchange = e => { keepHoles = e.target.checked; applyFeather(); };
+function toggleTwo(force){
+  maxFaces = force === true ? 2 : (maxFaces === 1 ? 2 : 1);
+  if(fm) fm.setOptions({maxNumFaces:maxFaces}); $('#btnTwo').classList.toggle('on', maxFaces === 2); $('#btnTwo').setAttribute('aria-pressed', maxFaces === 2);
+  say(maxFaces === 2 ? 'Modo dos personas: el detector sigue dos caras.' : 'Modo una persona.', '');
+}
+$('#btnTwo').onclick = () => toggleTwo();
+
+$('#blendSel').onchange = e => blendMode = +e.target.value;
+bindRange('gAlpha', v => gAlpha = v/100);
+bindRange('smoothAmt', v => { smoothAmt = v/100; });
+$('#camFilter').onchange = e => { camFilter = e.target.value; video.style.filter = camFilter === 'none' ? '' : camFilter; };
+$('#liveMesh').onchange = e => liveMesh = e.target.checked;
+$('#hideCam').onchange = e => { hideCam = e.target.checked; video.style.visibility = hideCam ? 'hidden' : 'visible'; };
+$('#mirror').onchange = e => { mirror = e.target.checked; $('#mir').classList.toggle('flip', mirror); };
+
+$('#btnWire').onclick = e => { showWire = !showWire; e.target.classList.toggle('on', showWire); e.target.setAttribute('aria-pressed', showWire); drawWire(); };
+$('#btnSkinView').onclick = e => { showSkinView = !showSkinView; e.target.classList.toggle('on', showSkinView); e.target.setAttribute('aria-pressed', showSkinView); skinView.style.visibility = showSkinView ? 'visible' : 'hidden'; };
+$('#chkSkin3d').onchange = e => { show3dSkin = e.target.checked; compDirty = true; };
+$('#chkAuto3d').onchange = e => { auto3d = e.target.checked; };
+$('#btnCenter').onclick = () => { yaw = 0; pitch = 0; auto3d = false; $('#chkAuto3d').checked = false; };
+$('#btnUndo').onclick = doUndo; $('#btnRedo').onclick = doRedo;
+$('#btnPhoto').onclick = () => {
+  if(!$('#photoTimer').checked){ wantPhoto = true; return; }
+  let n = 3; const t = () => { if(n > 0){ overlay.innerHTML = '<div><b>' + n + '</b>Sonríe</div>'; n--; setTimeout(t, 1000); } else { overlay.innerHTML = ''; wantPhoto = true; } }; t();
+};
+$('#btnRec').onclick = toggleRec;
+$('#btnSave').onclick = () => {
+  if(!scanned) return; c3x.clearRect(0,0,texW,texH); c3x.drawImage(skin,0,0); c3x.drawImage(pcv,0,0);
+  download(c3.toDataURL('image/png'), 'cara-pintada.png'); mark('share');
+};
+$('#btnSaveDraw').onclick = () => { if(scanned) download(pcv.toDataURL('image/png'), 'dibujo-cara.png'); mark('share'); };
+
+window.addEventListener('keydown', e => {
+  const tg = e.target.tagName; if(tg === 'INPUT' || tg === 'SELECT' || tg === 'TEXTAREA') return;
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); return; }
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y'){ e.preventDefault(); doRedo(); return; }
+  const map = {b:'pincel', s:'spray', p:'purpurina', a:'arcoiris', e:'goma', i:'cuentagotas', f:'rellenar', g:'degradado', l:'linea', r:'rect', o:'elipse', t:'texto', m:'mover'};
+  if(!e.ctrlKey && !e.metaKey && map[e.key.toLowerCase()]) setTool(map[e.key.toLowerCase()]);
+  if(e.key === '['){ $('#size').value = Math.max(3, size-4); $('#size').dispatchEvent(new Event('input')); }
+  if(e.key === ']'){ $('#size').value = Math.min(120, size+4); $('#size').dispatchEvent(new Event('input')); }
+});
+
+/* ---------- pasos, modo fácil y accesibilidad ---------- */
+const flags = {decor:false, share:false};
+function mark(k){ flags[k] = true; updateSteps(); }
+const STEP_DEF = [['Escanear mi cara', () => faces.length > 0], ['Decorar', () => flags.decor], ['Cambiar cara', () => swapMode !== 'off'], ['Guardar o compartir', () => flags.share]];
+const STEP_HINT = [
+  'ponte frente a la cámara y mira de frente: te escaneo solo. También puedes pulsar «Escanear cara».',
+  'elige un look en «Inicio», pinta en el panel del medio o pon una imagen.',
+  'opcional: en «Caras» pon la cara guardada en otra persona, o intercambia dos personas.',
+  'haz una foto o graba un vídeo debajo de la cámara, o guarda tu cara pintada.'];
+function updateSteps(){
+  const ol = $('#stepper'); ol.innerHTML = ''; let curIdx = -1;
+  STEP_DEF.forEach(([n,f], i) => { if(curIdx < 0 && !f()) curIdx = i; });
+  STEP_DEF.forEach(([n,f], i) => {
+    const li = document.createElement('li'), done = f();
+    li.className = done ? 'done' : (i === curIdx ? 'cur' : '');
+    if(i === curIdx) li.setAttribute('aria-current', 'step');
+    li.innerHTML = '<b aria-hidden="true">' + (done ? '✓' : (i+1)) + '</b>';
+    li.append(document.createTextNode(n + (done ? ' (hecho)' : '')));
+    ol.appendChild(li);
+  });
+  const h = $('#nextHint');
+  if(h) h.textContent = curIdx >= 0 ? 'Siguiente paso: ' + STEP_HINT[curIdx] : '¡Has hecho todos los pasos! Sigue probando cosas o pulsa «Sorpréndeme».';
+}
+const PREF = {
+  get(k, d){ try{ const v = localStorage.getItem('pcar_' + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('pcar_' + k, JSON.stringify(v)); }catch(e){} }
+};
+function selectTab(name){
+  $$('#tabs button').forEach(b => { const on = b.dataset.tab === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+  $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'tab-' + name));
+}
+$('#tabs').setAttribute('role', 'tablist');
+$$('#tabs button').forEach(b => {
+  b.id = 'tabbtn-' + b.dataset.tab; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'tab-' + b.dataset.tab);
+  b.onclick = () => selectTab(b.dataset.tab);
+  b.addEventListener('keydown', e => {
+    if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key)) return;
+    const list = $$('#tabs button').filter(x => x.offsetParent !== null); let i = list.indexOf(b);
+    i = e.key === 'ArrowRight' ? (i+1) % list.length : e.key === 'ArrowLeft' ? (i-1+list.length) % list.length : e.key === 'Home' ? 0 : list.length-1;
+    e.preventDefault(); list[i].focus(); selectTab(list[i].dataset.tab);
+  });
+});
+$$('.pane').forEach(p => { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 'tabbtn-' + p.id.slice(4)); });
+function setEasy(b, quiet){
+  document.body.classList.toggle('easy', b); $('#btnEasy').setAttribute('aria-pressed', b); $('#btnEasy').textContent = b ? 'Modo fácil' : 'Modo completo'; PREF.set('easy', b);
+  const ab = $('#tabs button.on'); if(ab && ab.classList.contains('adv') && b) selectTab('inicio');
+  const tb = $('#tools button.on'); if(b && tb && tb.classList.contains('adv')) setTool('pincel');
+  if(!quiet) say(b ? 'Modo fácil: solo lo importante.' : 'Modo completo: todas las herramientas.', '');
+}
+function setBig(b){ document.documentElement.classList.toggle('big', b); $('#btnBig').setAttribute('aria-pressed', b); PREF.set('big', b); }
+function setHC(b){ document.documentElement.classList.toggle('hc', b); $('#btnHC').setAttribute('aria-pressed', b); PREF.set('hc', b); }
+function setCalm(b){ document.documentElement.classList.toggle('calm', b); $('#btnCalm').setAttribute('aria-pressed', b); PREF.set('calm', b); }
+$('#btnEasy').onclick = () => setEasy(!document.body.classList.contains('easy'));
+$('#btnBig').onclick = () => setBig(!document.documentElement.classList.contains('big'));
+$('#btnHC').onclick = () => setHC(!document.documentElement.classList.contains('hc'));
+$('#btnCalm').onclick = () => setCalm(!document.documentElement.classList.contains('calm'));
+$('#btnHelp').onclick = () => { const d = $('#helpDlg'); if(d.showModal) d.showModal(); else d.setAttribute('open', ''); };
+$('#helpClose').onclick = () => { const d = $('#helpDlg'); if(d.close) d.close(); else d.removeAttribute('open'); };
+ 
+/* inicio rápido */
+$('#qScan').onclick = startScan;
+$('#qFile').onchange = e => { loadImageFile(e.target.files[0]); e.target.value = ''; };
+$('#qDraw').onclick = () => { selectTab('pintar'); setTool('pincel'); say('Pinta en el panel del medio, sobre tu cara desplegada.', ''); };
+$('#qSwap').onclick = () => {
+  if(!faces.length){ say('Primero escanea una cara. Luego pon a otra persona delante y vuelve a pulsar este botón.', ''); return; }
+  setDonor(donor || faces[0]); selectTab('caras');
+};
+$('#qCross').onclick = () => { $('#swapMode').value = 'cross'; $('#swapMode').dispatchEvent(new Event('change')); selectTab('caras'); };
+ 
+/* zoom del lienzo y deshacer rápido */
+let zoom = 1;
+function setZoom(z){ zoom = clamp(z, 1, 4); paintBox.style.width = (zoom*100) + '%'; $('#zoomVal').textContent = Math.round(zoom*100) + '%'; }
+$('#zoomIn').onclick = () => setZoom(zoom*1.25); $('#zoomOut').onclick = () => setZoom(zoom/1.25);
+$('#btnUndo2').onclick = doUndo; $('#btnRedo2').onclick = doRedo;
+ 
+/* cámara */
+$('#btnFull').onclick = () => {
+  if(document.fullscreenElement) document.exitFullscreen();
+  else if(camBox.requestFullscreen) camBox.requestFullscreen(); else say('Tu navegador no permite pantalla completa aquí.', '');
+};
+$('#camSel').onchange = async e => { try{ await openCam(e.target.value); say('Cámara cambiada.', 'ok'); }catch(err){ say('No se pudo cambiar de cámara.', 'bad'); } };
+$('#btnCamNext').onclick = async () => {
+  if(camDevices.length < 2 || !camStream) return;
+  const id = camStream.getVideoTracks()[0].getSettings().deviceId; let i = camDevices.findIndex(d => d.deviceId === id); i = (i+1) % camDevices.length;
+  try{ await openCam(camDevices[i].deviceId); $('#camSel').value = camDevices[i].deviceId; }catch(err){ say('No se pudo cambiar de cámara.', 'bad'); }
+};
+ 
+/* guardar y abrir proyecto */
+function loadImg(url){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }); }
+function imgToCanvas(i){ const c = mk(); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return c; }
+function projectSave(){
+  if(!faces.length){ say('Todavía no hay nada que guardar. Escanea una cara primero.', ''); return; }
+  const data = {v:1, swapMode, cur:faces.indexOf(cur), donor:faces.indexOf(donor), active:layers.indexOf(active),
+    faces:faces.map(f => ({name:f.name, skin:f.skin.toDataURL('image/png'), uv:Array.from(f.uv), tw:f.tw, th:f.th, s:f.scan3D.s, pos3:Array.from(f.scan3D.pos), axis:f.axis, faceW:f.faceW, box:f.box, stats:f.stats})),
+    layers:layers.map(L => ({type:L.type, name:L.name, visible:L.visible, opacity:L.opacity, blend:L.blend, anim:L.anim, png:L.cv.toDataURL('image/png'),
+      img:(L.type === 'image' && L.img) ? L.img.toDataURL('image/png') : null, tf:L.tf, baseS:L.baseS, flt:L.flt, key:L.key, natW:L.natW, natH:L.natH}))};
+  download(URL.createObjectURL(new Blob([JSON.stringify(data)], {type:'application/json'})), 'pintacaras-proyecto.json');
+  mark('share'); say('Proyecto guardado.', 'ok');
+}
+async function projectLoad(file){
+  try{
+    const d = JSON.parse(await file.text()); if(!d.faces || !d.faces.length) throw new Error('vacío');
+    faces = []; layers = []; active = null; donor = null; cur = null; scanned = false; texW = texH = 0;
+    for(const fc of d.faces){
+      const skinC = imgToCanvas(await loadImg(fc.skin)), uv = new Float32Array(fc.uv), uvN = new Float32Array(936);
+      for(let i=0;i<468;i++){ uvN[i*2] = uv[i*2]/fc.tw; uvN[i*2+1] = uv[i*2+1]/fc.th; }
+      const thumb = mk(); thumb.width = 120; thumb.height = Math.round(120*fc.th/fc.tw); thumb.getContext('2d').drawImage(skinC, 0, 0, thumb.width, thumb.height);
+      faces.push({id:++faceSeq, name:fc.name, skin:skinC, uv, uvN, tw:fc.tw, th:fc.th, scan3D:{pos:new Float32Array(fc.pos3), s:fc.s}, axis:fc.axis, faceW:fc.faceW, box:fc.box, stats:fc.stats, thumb});
+    }
+    setActiveFace(faces[Math.max(0, d.cur)]);
+    layers = [];
+    for(const ld of d.layers){
+      const L = makeLayer(ld.type, ld.name);
+      Object.assign(L, {visible:ld.visible, opacity:ld.opacity, blend:ld.blend, anim:ld.anim, tf:ld.tf, baseS:ld.baseS, flt:ld.flt, key:ld.key, natW:ld.natW, natH:ld.natH});
+      L.ctx.drawImage(await loadImg(ld.png), 0, 0);
+      if(ld.img){ L.img = imgToCanvas(await loadImg(ld.img)); if(L.key.on) applyKey(L); }
+      layers.push(L);
+    }
+    if(!layers.length) layers.push(makeLayer('paint', 'Capa 1'));
+    active = layers[Math.max(0, Math.min(d.active, layers.length-1))]; dirty = true; refreshLayers();
+    if(d.swapMode === 'donor' && d.donor >= 0) setDonor(faces[d.donor]);
+    updateSteps(); say('Proyecto abierto.', 'ok');
+  }catch(e){ console.warn(e); say('No se pudo abrir ese archivo de proyecto.', 'bad'); }
+}
+$('#btnProjSave').onclick = projectSave;
+$('#projFile').onchange = e => { if(e.target.files[0]) projectLoad(e.target.files[0]); e.target.value = ''; };
+ 
+/* estado inicial de la interfaz */
+setEasy(PREF.get('easy', true), true); setBig(PREF.get('big', false)); setHC(PREF.get('hc', false)); setCalm(PREF.get('calm', false));
+selectTab('inicio'); setTool('pincel'); setZoom(1); updateSteps();
+ 
+/* ---------- arranque ---------- */
+(async () => {
+  if(!live){ say('Tu navegador no admite WebGL, que hace falta para pintar en la cara.', 'bad'); return; }
+  try{
+    say('Pidiendo la cámara…', '');
+    await startCam();
+    say('Cargando el detector de caras…', '');
+    if(!initFM()) return;
+    refreshLayers(); refreshFaces(); updateSteps();
+    loop(); requestAnimationFrame(frame);
+  }catch(e){ console.error(e); }
+})();
+})();
+</script>
+</body>
+</html>
+ 
